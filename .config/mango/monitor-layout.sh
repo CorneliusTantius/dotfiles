@@ -95,22 +95,21 @@ else:
 }
 
 # Detected monitors: built-in panel and first external output.
-if randr_json >/dev/null 2>&1; then
-    names=$(randr_json | python3 -c '
-import json, sys
-for h in json.load(sys.stdin):
-    if h.get("enabled", True):
-        print(h["name"])
-')
-else
-    names=""
-    for c in /sys/class/drm/card*-*; do
-        [ -e "$c/status" ] || continue
-        [ "$(cat "$c/status")" = connected ] || continue
-        n=$(basename "$c")
-        names="$names ${n#card*-}"
-    done
-fi
+# Read from sysfs, not wlr-randr: a disabled output drops out of wlr-randr,
+# and then it could never be found again to turn it back on.
+names=""
+for c in /sys/class/drm/card*-*; do
+    [ -e "$c/status" ] || continue
+    [ "$(cat "$c/status")" = connected ] || continue
+    n=$(basename "$c")
+    names="$names ${n#card*-}"
+done
+
+# 1 if monitor.conf disables output $1, else 0.
+is_disabled() {
+    d=$(edit_conf | grep -F "name:^$1\$" | tr ',' '\n' | sed -n 's/^disable://p')
+    echo "${d:-0}"
+}
 
 main=""
 ext=""
@@ -186,10 +185,19 @@ for h in json.load(sys.stdin):
         target=$main
         [ "$action" = toggle-ext ] && target=$ext
         [ -n "$target" ] || { echo "No external monitor connected." >&2; exit 1; }
-        # Read the current disable flag out of the config; absent means enabled.
-        dis=$(edit_conf | grep -F "name:^$target\$" | tr ',' '\n' | sed -n 's/^disable://p')
-        dis=${dis:-0}
-        new_dis=$((1 - dis))
+        new_dis=$((1 - $(is_disabled "$target")))
+        # Never leave every connected screen off: there would be no way back
+        # except a TTY.
+        if [ "$new_dis" = 1 ]; then
+            others=0
+            for n in $names; do
+                [ "$n" != "$target" ] && [ "$(is_disabled "$n")" = 0 ] && others=1
+            done
+            if [ "$others" = 0 ]; then
+                echo "Refusing to disable $target: it is the only screen left on." >&2
+                exit 1
+            fi
+        fi
         apply_conf "$(edit_conf "$target=disable:$new_dis")"
         if [ "$dry" -eq 0 ]; then
             if [ "$new_dis" = 1 ]; then
