@@ -78,10 +78,26 @@ backup_item() {
     fi
 }
 
+# Move lines that tools added to ~/.bashrc (nvm, conda, ...) into
+# ~/.bashrc.local, which our .bashrc sources, so overwriting keeps them.
+# Lines already in our .bashrc or in .bashrc.local are skipped, so re-runs
+# do not stack duplicates.
+keep_bashrc_additions() {
+    [ -f "$HOME/.bashrc" ] || return 0
+    touch "$HOME/.bashrc.local"
+    while IFS= read -r line || [ -n "$line" ]; do
+        [ -n "$line" ] || continue
+        grep -Fxq -- "$line" "$SRC/.bashrc" && continue
+        grep -Fxq -- "$line" "$HOME/.bashrc.local" && continue
+        printf '%s\n' "$line" >> "$HOME/.bashrc.local"
+    done < "$HOME/.bashrc"
+}
+
 install_item() {
     rel=$1
     src="$SRC/$rel"
     dst="$HOME/$rel"
+    [ "$rel" = .bashrc ] && keep_bashrc_additions
     if [ -d "$src" ]; then
         mkdir -p "$dst"
         cp -a "$src/." "$dst/"

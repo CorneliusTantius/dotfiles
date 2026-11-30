@@ -23,7 +23,7 @@ The same script is the installer on a blank Arch/CachyOS tty and the updater on 
 1. installs git if missing (when run through `curl`);
 2. installs missing packages: mango (`mangowm`), waybar, mako, fuzzel, foot, udiskie, grim, slurp, wl-clipboard, wlr-randr, brightnessctl, pipewire, bluez, iwd, polkit, JetBrains Mono, plus bluetui/impala/wiremix on Arch. It uses pacman, apt or dnf, whichever exists (mango is only packaged for Arch);
 3. enables `bluetooth` and `iwd` (unless NetworkManager is enabled) and adds you to the `video` group;
-4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked);
+4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked). Lines other tools added to your `~/.bashrc` (nvm, conda...) are first moved to `~/.bashrc.local`, which `.bashrc` sources; put your own machine-specific lines there too;
 5. reloads mango, mako and waybar if a session is running.
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.

@@ -14,3 +14,6 @@ alias grep='grep --color=auto'
 alias ..='cd ..'
 PS1='[\u@\h \W]\$ '
 export PATH="$HOME/.local/bin:$PATH"
+
+# Machine-specific additions (nvm, conda...); install.sh moves them here.
+[[ -f ~/.bashrc.local ]] && . ~/.bashrc.local
