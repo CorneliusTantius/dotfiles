@@ -11,7 +11,13 @@
 
   "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/external", "network", "bluetooth", "wireplumber", "backlight", "battery"],
+  "modules-right": ["custom/external", "group/status", "battery"],
+
+  // Network, Bluetooth, volume and brightness share one pill
+  "group/status": {
+    "orientation": "horizontal",
+    "modules": ["network", "bluetooth", "wireplumber", "backlight"]
+  },
 
   // Pill shown only when an external display is connected
   "custom/external": {
@@ -43,17 +49,27 @@
   },
 
   "mango/layout": {
-    "format": "{symbol}"
+    "format": "{symbol}",
+    "on-click": "mmsg dispatch switch_layout",
+    "tooltip": false
   },
 
   "clock": {
     "format": "{:%H:%M}",
-    "format-alt": "{:%a %d %b}",
-    "tooltip": false
+    "format-alt": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "today": "<span color='#d71921'><b>{}</b></span>",
+        "weekdays": "<span color='#6b6b6b'>{}</span>"
+      }
+    }
   },
 
   // Clicks open small terminal apps in a floating window (q or Esc closes them):
   //   Bluetooth: bluetui   Wi-Fi: impala   Volume: wiremix (right-click = mute)
+  //   Brightness: brightness.sh (in this folder)
   "bluetooth": {
     "format": "BT",
     "format-connected": "BT {num_connections}",
@@ -82,6 +98,7 @@
 
   "backlight": {
     "format": "☼ {percent}",
+    "on-click": "foot --app-id=popup-small bash ~/.config/waybar/brightness.sh",
     "tooltip": false
   },
 

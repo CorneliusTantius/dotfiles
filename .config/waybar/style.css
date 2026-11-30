@@ -1,8 +1,16 @@
 /* Waybar style. Black, white, grey, one red accent (#d71921). */
 
+@define-color bg      #000000;
+@define-color line    #262626;
+@define-color fg      #ffffff;
+@define-color dim     #8c8c8c;
+@define-color faint   #4d4d4d;
+@define-color accent  #d71921;
+
 * {
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
+  font-weight: 500;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -12,96 +20,115 @@
 
 window#waybar {
   background: transparent;
-  color: #ffffff;
+  color: @fg;
 }
 
-/* Every module is a black pill with a thin grey outline */
+tooltip {
+  background: @bg;
+  border: 1px solid @line;
+  border-radius: 14px;
+}
+
+tooltip label {
+  color: @fg;
+  padding: 6px 4px;
+}
+
+/* Every top-level module is a black pill with a thin grey outline */
 #custom-launcher,
 #workspaces,
 #layout,
 #clock,
-#bluetooth,
-#network,
-#wireplumber,
-#backlight,
+#status,
 #custom-external,
 #battery {
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #262626;
+  background: @bg;
+  color: @fg;
+  border: 1px solid @line;
   border-radius: 16px;
   padding: 0 14px;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+#custom-launcher:hover,
+#clock:hover,
+#status:hover,
+#custom-external:hover,
+#battery:hover {
+  border-color: @faint;
 }
 
 /* The red dot opens the launcher */
 #custom-launcher {
-  color: #d71921;
+  color: @accent;
   padding: 0 12px;
 }
 
 #custom-launcher:hover {
-  color: #ffffff;
+  color: @fg;
 }
 
-/* Tag dots: white = current, grey = others */
+/* Tag dots: white = current, grey = has windows */
 #workspaces {
   padding: 0 6px;
 }
 
 #workspaces button {
   background: transparent;
-  color: #6b6b6b;
+  color: @faint;
   padding: 0 5px;
   border-radius: 0;
+  transition: color 200ms ease;
 }
 
 #workspaces button:hover {
   background: transparent;
-  color: #ffffff;
+  color: @fg;
 }
 
-#workspaces button.visible {
-  color: #b3b3b3;
-}
-
-#workspaces button.active {
-  color: #ffffff;
-}
-
-#workspaces button.urgent {
-  color: #ffffff;
-}
+#workspaces button.visible { color: #b3b3b3; }
+#workspaces button.active  { color: @fg; }
+#workspaces button.urgent  { color: @accent; }
 
 #layout {
-  color: #8c8c8c;
+  color: @dim;
 }
 
 #clock {
   letter-spacing: 1px;
+  font-weight: 700;
 }
 
+/* Modules inside the shared status pill, spaced apart */
+#network,
 #bluetooth,
 #wireplumber,
 #backlight {
-  color: #8c8c8c;
+  padding: 0 7px;
 }
 
-#wireplumber.muted {
-  color: #d71921;
+#network                { color: @fg; }
+#network.disconnected   { color: @faint; }
+#bluetooth              { color: @dim; }
+#bluetooth.connected    { color: @fg; }
+#wireplumber            { color: @dim; }
+#wireplumber.muted      { color: @accent; }
+#backlight              { color: @dim; }
+
+#battery.charging,
+#battery.plugged        { color: @fg; }
+#battery.warning        { color: @fg; border-color: @faint; }
+#battery.critical:not(.charging) {
+  color: @accent;
+  border-color: @accent;
+  animation: blink 1s steps(2) infinite alternate;
 }
 
-#network.disconnected {
-  color: #8c8c8c;
+@keyframes blink {
+  to { color: @fg; }
 }
 
-#battery.warning {
-  color: #ffffff;
-}
-
-#battery.critical {
-  color: #d71921;
-}
-
-#battery.charging {
-  color: #ffffff;
+/* Children already pad themselves */
+#status {
+  padding: 0 7px;
 }

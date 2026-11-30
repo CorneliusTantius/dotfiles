@@ -13,6 +13,17 @@ anchor=top-right
 layer=overlay
 icons=0
 default-timeout=5000
+max-visible=4
+outer-margin=10,14
+progress-color=over #262626
+group-by=app-name
+format=<b>%s</b>\n%b
+
+[urgency=low]
+text-color=#8c8c8c
+
+[grouped]
+format=<b>%s</b> <span color='#8c8c8c'>(%g)</span>\n%b
 
 [urgency=high]
 border-color=#d71921
