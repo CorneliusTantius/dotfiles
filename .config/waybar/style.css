@@ -9,7 +9,7 @@
 
 * {
   font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   border: none;
   border-radius: 0;
@@ -99,12 +99,19 @@ tooltip label {
   font-weight: 700;
 }
 
-/* Modules inside the shared status pill, spaced apart */
+/* Modules inside the shared status pill: spaced apart, with a thin grey
+   line between them */
 #network,
 #bluetooth,
 #wireplumber,
 #backlight {
-  padding: 0 7px;
+  padding: 0 12px;
+}
+
+#bluetooth,
+#wireplumber,
+#backlight {
+  border-left: 1px solid @line;
 }
 
 #network                { color: @fg; }
@@ -130,5 +137,5 @@ tooltip label {
 
 /* Children already pad themselves */
 #status {
-  padding: 0 7px;
+  padding: 0 4px;
 }
