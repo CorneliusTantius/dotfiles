@@ -80,18 +80,24 @@ randr_json() {
     wlr-randr --json 2>/dev/null
 }
 
-# Current logical size of a monitor.
+# Current size of a monitor, from mango itself (no wlr-randr needed).
 dims() {
-    randr_json | python3 -c '
+    mmsg get monitor "$1" 2>/dev/null | python3 -c '
 import json, sys
-for h in json.load(sys.stdin):
-    if h["name"] == sys.argv[1]:
-        cur = next((m for m in h.get("modes", []) if m.get("current")), None)
-        print(cur["width"], cur["height"]) if cur else print(1920, 1080)
-        break
-else:
+try:
+    m = json.load(sys.stdin)
+    print(m["width"], m["height"])
+except Exception:
     print(1920, 1080)
-' "$1"
+'
+}
+
+# Show an error as a notification too: this script usually runs from a
+# Waybar click, where nobody sees stderr.
+fail() {
+    echo "$1" >&2
+    notify-send -a monitor-layout "Monitor" "$1" 2>/dev/null || true
+    exit "${2:-1}"
 }
 
 # Detected monitors: built-in panel and first external output.
@@ -128,7 +134,7 @@ fi
 
 case $action in
     layout)
-        [ -n "$ext" ] || { echo "No external monitor connected." >&2; exit 1; }
+        [ -n "$ext" ] || fail "No external monitor connected."
         if [ -z "$choice" ]; then
             choice=$(printf 'top\nleft\nright\nbottom\n' | pick "$ext")
             [ -n "$choice" ] || exit 0
@@ -141,7 +147,7 @@ case $action in
             left)   main_x=$ew; main_y=0;   ext_x=0;  ext_y=0 ;;
             right)  main_x=0;   main_y=0;   ext_x=$mw; ext_y=0 ;;
             bottom) main_x=0;   main_y=0;   ext_x=0;  ext_y=$mh ;;
-            *) echo "Unknown layout: $choice (use top, left, right or bottom)" >&2; exit 2 ;;
+            *) fail "Unknown layout: $choice (use top, left, right or bottom)" 2 ;;
         esac
         apply_conf "$(edit_conf "$main=x:$main_x,y:$main_y" "$ext=x:$ext_x,y:$ext_y")"
         echo "External monitor $ext placed $choice of $main."
@@ -169,8 +175,7 @@ for h in json.load(sys.stdin):
     break
 ' "$target" 2>/dev/null) || modes=""
         if [ -z "$modes" ]; then
-            echo "Cannot list modes: install wlr-randr (pacman -S wlr-randr)." >&2
-            exit 1
+            fail "Cannot list modes: install wlr-randr (sudo pacman -S wlr-randr)."
         fi
         picked=$(printf '%s\n' "$modes" | pick "$target mode")
         [ -n "$picked" ] || exit 0
@@ -184,7 +189,7 @@ for h in json.load(sys.stdin):
     toggle-main|toggle-ext)
         target=$main
         [ "$action" = toggle-ext ] && target=$ext
-        [ -n "$target" ] || { echo "No external monitor connected." >&2; exit 1; }
+        [ -n "$target" ] || fail "No external monitor connected."
         new_dis=$((1 - $(is_disabled "$target")))
         # Never leave every connected screen off: there would be no way back
         # except a TTY.
@@ -194,8 +199,7 @@ for h in json.load(sys.stdin):
                 [ "$n" != "$target" ] && [ "$(is_disabled "$n")" = 0 ] && others=1
             done
             if [ "$others" = 0 ]; then
-                echo "Refusing to disable $target: it is the only screen left on." >&2
-                exit 1
+                fail "Refusing to disable $target: it is the only screen left on."
             fi
         fi
         apply_conf "$(edit_conf "$target=disable:$new_dis")"
