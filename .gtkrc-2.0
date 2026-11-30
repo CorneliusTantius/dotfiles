@@ -1,0 +1,4 @@
+# Dark mode for GTK2 apps. Needs the Adwaita-dark theme (gnome-themes-extra),
+# which install.sh does not install; without it GTK2 apps stay light.
+gtk-theme-name="Adwaita-dark"
+gtk-font-name="JetBrains Mono 10"

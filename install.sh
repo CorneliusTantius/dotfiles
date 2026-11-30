@@ -63,6 +63,7 @@ fi
 for_each_item() {
     "$1" ".bashrc"
     "$1" ".bash_profile"
+    "$1" ".gtkrc-2.0"
     for entry in "$SRC"/.config/*; do
         "$1" ".config/$(basename "$entry")"
     done
@@ -204,6 +205,12 @@ backed_up=0
 for_each_item backup_item
 
 for_each_item install_item
+
+# Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || true
+fi
 
 # If a mango session is running, apply the new configs now.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
