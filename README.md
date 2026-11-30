@@ -21,7 +21,7 @@ sh install.sh
 The same script is the installer on a blank Arch/CachyOS tty and the updater on machines that already have it. It is safe to re-run. It:
 
 1. installs git if missing (when run through `curl`);
-2. installs missing packages: mango (`mangowm`), waybar, mako, fuzzel, foot, udiskie, nautilus, grim, slurp, wl-clipboard, wlr-randr, brightnessctl, pipewire, bluez, iwd, polkit, JetBrains Mono, plus bluetui/impala/wiremix on Arch. It uses pacman, apt or dnf, whichever exists (mango is only packaged for Arch);
+2. installs missing packages: mango (`mangowm`), waybar, mako, fuzzel, foot, udiskie, nautilus, swaybg, grim, slurp, wl-clipboard, wlr-randr, brightnessctl, pipewire, bluez, iwd, polkit, JetBrains Mono, plus bluetui/impala/wiremix on Arch. It uses pacman, apt or dnf, whichever exists (mango is only packaged for Arch);
 3. enables `bluetooth` and `iwd` (unless NetworkManager is enabled) and adds you to the `video` group;
 4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked). Lines other tools added to your `~/.bashrc` (nvm, conda...) are first moved to `~/.bashrc.local`, which `.bashrc` sources; put your own machine-specific lines there too;
 5. sets GTK 2/3/4 apps to dark mode (`.gtkrc-2.0`, `gtk-3.0`, `gtk-4.0`, and the gsettings `color-scheme` for libadwaita apps);

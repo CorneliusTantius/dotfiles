@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper
+GenericName=Change wallpaper
+Comment=Pick a wallpaper from ~/.config/wallpapers
+Keywords=background;theme;
+Exec=sh -c "sh ~/.config/mango/wallpaper.sh"
+Terminal=false
+NoDisplay=false
