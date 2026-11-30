@@ -6,4 +6,5 @@ Comment=Pick a wallpaper from ~/.config/wallpapers
 Keywords=background;theme;
 Exec=sh -c "sh ~/.config/mango/wallpaper.sh"
 Terminal=false
+Categories=Settings;DesktopSettings;
 NoDisplay=false

@@ -65,6 +65,7 @@ for_each_item() {
     "$1" ".bash_profile"
     "$1" ".gtkrc-2.0"
     "$1" ".local/share/applications/wallpaper.desktop"
+    "$1" ".local/share/applications/monitor.desktop"
     for entry in "$SRC"/.config/*; do
         "$1" ".config/$(basename "$entry")"
     done

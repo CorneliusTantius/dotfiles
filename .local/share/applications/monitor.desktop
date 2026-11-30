@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+GenericName=Display settings
+Comment=Arrange screens, change resolution, turn screens on or off
+Keywords=display;screen;resolution;refresh;layout;
+Exec=sh -c "sh ~/.config/mango/monitor-layout.sh"
+Terminal=false
+Categories=Settings;DesktopSettings;
