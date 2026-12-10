@@ -6,8 +6,8 @@
 # 2. copies the Wi-Fi networks saved in iwd into NetworkManager, so you do
 #    not have to type the passwords again;
 # 3. stops and disables iwd, then starts NetworkManager;
-# 4. once NetworkManager is online: removes iwd and impala, /etc/iwd and
-#    /var/lib/iwd (the saved iwd networks). If it does not come online,
+# 4. once Wi-Fi is connected through NetworkManager: removes iwd and impala, /etc/iwd and
+#    /var/lib/iwd (the saved iwd networks). If it does not connect,
 #    iwd's files are kept so you can switch back;
 # 5. installs this repo's waybar config and reloads waybar.
 #
@@ -110,11 +110,13 @@ sudo systemctl enable NetworkManager.service
 sudo systemctl restart NetworkManager.service
 sudo nmcli connection reload
 
-printf "  waiting for NetworkManager to connect"
+printf "  waiting for Wi-Fi to connect"
 online=false
 i=0
-while [ $i -lt 30 ]; do
-    if [ "$(nmcli -t -f STATE general 2>/dev/null)" = connected ]; then online=true; break; fi
+while [ $i -lt 60 ]; do
+    # Check the Wi-Fi device itself: the overall state can stay "connected (site only)"
+    # when VPNs like Tailscale or WireGuard are up.
+    if nmcli -t -f TYPE,STATE device 2>/dev/null | grep -qx "wifi:connected"; then online=true; break; fi
     printf .
     sleep 1
     i=$((i + 1))
@@ -129,7 +131,7 @@ if $online; then
     [ -z "$pkgs" ] || sudo pacman -Rns --noconfirm $pkgs || echo "  could not remove$pkgs (another package needs it); iwd stays disabled."
     sudo rm -rf /etc/iwd "$IWD_DIR"
 else
-    echo "==> Not online after 30s. iwd is disabled but its files are kept."
+    echo "==> Wi-Fi not connected after 60s. iwd is disabled but its files are kept."
     echo "    Connect with: wlctl   (or nmtui)"
     echo "    To go back:   sudo systemctl enable --now iwd && sudo systemctl restart NetworkManager"
 fi
