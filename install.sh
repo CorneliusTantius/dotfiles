@@ -7,7 +7,7 @@
 #
 # It also sets up the desktop: installs the apps the configs use that are
 # missing (Arch/CachyOS, Debian/Ubuntu, Fedora), enables the bluetooth and
-# iwd services, adds you to the video group, and starts mango on tty login
+# NetworkManager services, adds you to the video group, and starts mango on tty login
 # (via ~/.bash_profile). Every step is idempotent, so running it again
 # on an existing install just updates the dotfiles and fills in what is
 # missing. Set NO_DEPS=1 to skip the system setup (packages, services,
@@ -113,9 +113,9 @@ install_item() {
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package". The pseudo-command "font" checks for
 # JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez iwctl=iwd pkexec=polkit waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui impala=impala wiremix=wiremix font=ttf-jetbrains-mono"
-DEPS_DEBIAN="waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=fonts-jetbrains-mono"
-DEPS_FEDORA="waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=jetbrains-mono-fonts"
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix font=ttf-jetbrains-mono"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then
@@ -172,6 +172,31 @@ install_deps() {
         done
     fi
 
+    # Arch: yay (AUR helper), then wlctl (Wi-Fi TUI, AUR only).
+    # makepkg and yay refuse to run as root, so this needs a normal user.
+    if [ "$family" = arch ]; then
+        if [ "$(id -u)" -eq 0 ]; then
+            echo "Note: running as root, skipping yay and wlctl (nmtui is used for Wi-Fi)."
+        else
+            if ! have yay; then
+                echo "Installing yay (AUR helper)"
+                $SUDO pacman -S --needed --noconfirm git base-devel || true
+                build=$(mktemp -d)
+                git clone --depth 1 -q https://aur.archlinux.org/yay-bin.git "$build/yay-bin" \
+                    && (cd "$build/yay-bin" && makepkg -si --noconfirm) \
+                    || echo "Warning: could not install yay."
+                rm -rf "$build"
+            fi
+            if ! have wlctl; then
+                if have yay; then
+                    yay -S --needed --noconfirm wlctl-bin || echo "Warning: could not install wlctl-bin."
+                else
+                    echo "Note: wlctl not installed (nmtui is used for Wi-Fi until then)."
+                fi
+            fi
+        fi
+    fi
+
     setup_system
 }
 
@@ -179,15 +204,15 @@ install_deps() {
 setup_system() {
     command -v systemctl >/dev/null 2>&1 || return 0
 
-    # iwd (used by impala) conflicts with NetworkManager: leave those alone.
-    if systemctl is-enabled NetworkManager >/dev/null 2>&1; then
-        echo "NetworkManager is enabled: not enabling iwd."
-    elif command -v iwctl >/dev/null 2>&1; then
-        if [ ! -e /etc/iwd/main.conf ]; then
-            $SUDO mkdir -p /etc/iwd
-            printf '[General]\nEnableNetworkConfiguration=true\n' | $SUDO tee /etc/iwd/main.conf >/dev/null
-        fi
-        $SUDO systemctl enable --now iwd.service || echo "Warning: could not enable iwd."
+    # The waybar Wi-Fi click opens wlctl (or nmtui), which need NetworkManager.
+    if command -v nmcli >/dev/null 2>&1; then
+        $SUDO systemctl enable --now NetworkManager.service || echo "Warning: could not enable NetworkManager."
+    fi
+    # iwd and NetworkManager fight over Wi-Fi. Not disabled here: that would
+    # drop the connection mid-install.
+    if systemctl is-enabled iwd >/dev/null 2>&1; then
+        echo "Note: iwd is enabled and conflicts with NetworkManager. To switch, run:"
+        echo "  sh migrate-impala-to-wlctl.sh"
     fi
     if command -v bluetoothctl >/dev/null 2>&1; then
         $SUDO systemctl enable --now bluetooth.service || echo "Warning: could not enable bluetooth."

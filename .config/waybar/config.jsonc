@@ -68,7 +68,7 @@
   },
 
   // Clicks open small terminal apps in a floating window (q or Esc closes them):
-  //   Bluetooth: bluetui   Wi-Fi: impala   Volume: wiremix (right-click = mute)
+  //   Bluetooth: bluetui   Wi-Fi: wlctl (nmtui if wlctl is missing)   Volume: wiremix (right-click = mute)
   //   Brightness: brightness.sh (in this folder)
   "bluetooth": {
     "format": "BT",
@@ -83,7 +83,7 @@
     "format-wifi": "{essid}",
     "format-ethernet": "WIRED",
     "format-disconnected": "OFFLINE",
-    "on-click": "foot --app-id=popup impala",
+    "on-click": "foot --app-id=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
     "tooltip": false
   },
 
