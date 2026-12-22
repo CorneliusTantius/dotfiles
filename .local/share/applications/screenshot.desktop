@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+GenericName=Take a screenshot
+Comment=Capture an area or the whole screen, to the clipboard or a file
+Keywords=screenshot;capture;screen;grim;
+Exec=sh -c "sh ~/.config/mango/screenshot.sh"
+Terminal=false
+Categories=Utility;
