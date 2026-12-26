@@ -84,17 +84,17 @@ backup_item() {
 
 # Move lines that tools added to ~/.bashrc (nvm, conda, ...) into
 # ~/.bashrc.local, which our .bashrc sources, so overwriting keeps them.
-# Lines already in our .bashrc or in .bashrc.local are skipped, so re-runs
-# do not stack duplicates.
+# They move as one block, so repeated lines (a second "fi") survive; a block
+# already in .bashrc.local is not added again.
+# shortcut: drops lines that also appear in our .bashrc, so keep multi-line if/for blocks out of that file.
 keep_bashrc_additions() {
     [ -f "$HOME/.bashrc" ] || return 0
+    additions=$(grep -Fxv -f "$SRC/.bashrc" "$HOME/.bashrc") || return 0
     touch "$HOME/.bashrc.local"
-    while IFS= read -r line || [ -n "$line" ]; do
-        [ -n "$line" ] || continue
-        grep -Fxq -- "$line" "$SRC/.bashrc" && continue
-        grep -Fxq -- "$line" "$HOME/.bashrc.local" && continue
-        printf '%s\n' "$line" >> "$HOME/.bashrc.local"
-    done < "$HOME/.bashrc"
+    case $(cat "$HOME/.bashrc.local") in
+        *"$additions"*) ;;
+        *) printf '%s\n' "$additions" >> "$HOME/.bashrc.local" ;;
+    esac
 }
 
 install_item() {
@@ -112,11 +112,11 @@ install_item() {
 }
 
 # --- Dependencies -----------------------------------------------------------
-# Entries are "command=package". The pseudo-command "font" checks for
-# JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix font=ttf-jetbrains-mono"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel foot=foot grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber font=jetbrains-mono-fonts"
+# Entries are "command=package" (a full path works for programs outside PATH).
+# The pseudo-command "font" checks for JetBrains Mono via fc-list.
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then

@@ -21,13 +21,23 @@ sh install.sh
 The same script is the installer on a blank Arch/CachyOS tty and the updater on machines that already have it. It is safe to re-run. It:
 
 1. installs git if missing (when run through `curl`);
-2. installs missing packages: mango (`mangowm`), waybar, mako, fuzzel, foot, udiskie, nautilus, swaybg, grim, slurp, wl-clipboard, wlr-randr, brightnessctl, pipewire, bluez, NetworkManager, polkit, JetBrains Mono, plus bluetui/wiremix, yay (AUR helper) and wlctl (Wi-Fi menu, from the AUR) on Arch. It uses pacman, apt or dnf, whichever exists (mango is only packaged for Arch);
+2. installs missing packages: mango (`mangowm`), waybar, mako, fuzzel, kitty, udiskie, nautilus, swaybg, grim, slurp, wl-clipboard, wlr-randr, xdg-desktop-portal-wlr (screen sharing), polkit-gnome (Arch only), brightnessctl, pipewire, bluez, NetworkManager, polkit, JetBrains Mono, plus bluetui/wiremix, yay (AUR helper) and wlctl (Wi-Fi menu, from the AUR) on Arch. It uses pacman, apt or dnf, whichever exists (mango is only packaged for Arch);
 3. enables `bluetooth` and `NetworkManager` (it warns if `iwd` is still enabled, since the two conflict) and adds you to the `video` group;
 4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked). Lines other tools added to your `~/.bashrc` (nvm, conda...) are first moved to `~/.bashrc.local`, which `.bashrc` sources; put your own machine-specific lines there too;
 5. sets GTK 2/3/4 apps to dark mode (`.gtkrc-2.0`, `gtk-3.0`, `gtk-4.0`, and the gsettings `color-scheme` for libadwaita apps);
 6. reloads mango, mako and waybar if a session is running.
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.
+
+## Moving from foot to kitty
+
+Older versions of these dotfiles used the foot terminal. To switch, run inside the desktop:
+
+```sh
+sh migrate-foot-to-kitty.sh
+```
+
+It installs kitty, points mango, waybar and fuzzel at it, and removes foot once kitty has opened a window. Your old foot config is kept in `~/.config/foot.bak`.
 
 ## Moving from iwd/impala to NetworkManager/wlctl
 

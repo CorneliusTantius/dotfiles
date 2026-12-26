@@ -50,7 +50,7 @@
 
   "mango/layout": {
     "format": "{symbol}",
-    "on-click": "mmsg dispatch switch_layout",
+    "on-click": "sh ~/.config/mango/next-layout.sh",
     "tooltip": false
   },
 
@@ -75,7 +75,7 @@
     "format-connected": "BT {num_connections}",
     "format-off": "BT OFF",
     "format-disabled": "",
-    "on-click": "foot --app-id=popup bluetui",
+    "on-click": "kitty --class=popup bluetui",
     "tooltip": false
   },
 
@@ -83,7 +83,7 @@
     "format-wifi": "{essid}",
     "format-ethernet": "WIRED",
     "format-disconnected": "OFFLINE",
-    "on-click": "foot --app-id=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
+    "on-click": "kitty --class=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
     "tooltip": false
   },
 
@@ -91,14 +91,14 @@
     "format": "VOL {volume}",
     "format-muted": "MUTE",
     "scroll-step": 2,
-    "on-click": "foot --app-id=popup wiremix --tab output --mouse",
+    "on-click": "kitty --class=popup wiremix --tab output --mouse",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "tooltip": false
   },
 
   "backlight": {
     "format": "☼ {percent}",
-    "on-click": "foot --app-id=popup-small bash ~/.config/waybar/brightness.sh",
+    "on-click": "kitty --class=popup-small bash ~/.config/waybar/brightness.sh",
     "tooltip": false
   },
 
