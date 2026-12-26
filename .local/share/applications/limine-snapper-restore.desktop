@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=limine-snapper-restore
+Exec=limine-snapper-restore
+NoDisplay=true
+X-Others=true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=cachyos-kernel-manager
+Exec=cachyos-kernel-manager
+NoDisplay=true
+X-Others=true

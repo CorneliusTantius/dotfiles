@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=vkcube
+Exec=vkcube
+NoDisplay=true
+X-Others=true

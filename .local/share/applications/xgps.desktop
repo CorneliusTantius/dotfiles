@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=xgps
+Exec=xgps
+NoDisplay=true
+X-Others=true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=wiremix
+Exec=wiremix
+NoDisplay=true
+X-Others=true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=qvidcap
+Exec=qvidcap
+NoDisplay=true
+X-Others=true

@@ -66,7 +66,9 @@ for_each_item() {
     "$1" ".bashrc"
     "$1" ".bash_profile"
     "$1" ".gtkrc-2.0"
-    "$1" ".local/share/applications/settings.desktop"
+    for entry in "$SRC"/.local/share/applications/*.desktop; do
+        "$1" ".local/share/applications/$(basename "$entry")"
+    done
     # Only the theme: ~/.config/ardia is the whole browser profile, too big to back up.
     "$1" ".config/ardia/config/themes/quiet.json"
     for entry in "$SRC"/.config/*; do
@@ -260,10 +262,10 @@ install_deps() {
         done
     fi
 
-    # Apps a clean CachyOS brings that this setup replaces. pacman refuses, and
+    # Apps a clean CachyOS brings that are not wanted here. pacman refuses, and
     # nothing changes, if another package needs one. Their settings in ~ stay.
     if [ "$family" = arch ]; then
-        for pkg in shelly-flatpak-backend shelly micro alacritty; do
+        for pkg in shelly-flatpak-backend shelly micro alacritty meld; do
             pacman -Qq "$pkg" >/dev/null 2>&1 || continue
             [ "$pkg" = alacritty ] && ! have kitty && continue
             echo "Removing $pkg"

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=scx-manager
+Exec=scx-manager
+NoDisplay=true
+X-Others=true

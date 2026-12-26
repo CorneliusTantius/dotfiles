@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=nvidia-settings
+Exec=nvidia-settings
+NoDisplay=true
+X-Others=true

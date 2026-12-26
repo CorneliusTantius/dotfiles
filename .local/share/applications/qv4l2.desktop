@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=qv4l2
+Exec=qv4l2
+NoDisplay=true
+X-Others=true
