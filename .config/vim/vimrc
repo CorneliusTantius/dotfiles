@@ -1,0 +1,21 @@
+" vim in the quiet-ui greys (colors/quiet.vim), set up like nano.
+" A ~/.vimrc, if there is one, is used instead of this file.
+
+" Vim's own good defaults, which it skips once there is a vimrc
+source $VIMRUNTIME/defaults.vim
+
+" The 16 colours of the terminal, so its see-through background stays
+set notermguicolors
+colorscheme quiet-ui
+set number cursorline
+set autoindent tabstop=4 shiftwidth=4
+" Wrap long lines on screen only, between words; the file keeps them
+set linebreak breakindent
+" Searching: capitals only count when you type one
+set ignorecase smartcase hlsearch
+" File name and position in the bottom line, no second bar
+set laststatus=0 rulerformat=%30(%=%l:%c\ \ %P%)
+set fillchars=eob:\ ,vert:│
+" Line while typing, block otherwise
+let &t_SI = "\e[6 q"
+let &t_EI = "\e[2 q"
