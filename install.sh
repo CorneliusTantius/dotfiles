@@ -339,8 +339,9 @@ for old in 77701490013.jpg wallhaven-jel1jq.jpg wallhaven-l85dqy.png wallhaven-l
     rm -f "$HOME/.config/wallpapers/$old"
 done
 
-# Launcher entries of older versions, now together under "Settings".
-for old in wallpaper monitor screenshot power; do
+# Launcher entries of older versions: now together under "Settings", and one for
+# MControlCenter that kept restarting it.
+for old in wallpaper monitor screenshot power mcontrolcenter; do
     old=.local/share/applications/$old.desktop
     [ ! -e "$HOME/$old" ] || { backup_file "$old"; rm -f "$HOME/$old"; }
 done
