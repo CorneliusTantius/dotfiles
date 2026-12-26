@@ -9,7 +9,18 @@
 bind 'set completion-ignore-case on'
 shopt -s nocaseglob
 
-alias ls='ls --color=auto'
+# ls: folders first and bright, files grey, details dim, leftovers dimmer; red only
+# for broken links. Marks: / folder, * program, @ link.
+export LS_COLORS='no=34:fi=37:di=1;97:ex=97:ln=34:or=31:mi=31:su=33:sg=33:ca=33:st=1;97:tw=1;97:ow=1;97:pi=34:so=34:do=34:bd=34:cd=34:*.log=90:*.lock=90:*.bak=90:*.tmp=90:*.swp=90:*~=90'
+export TIME_STYLE=$'+%d %b  %Y\n%d %b %H:%M'
+alias ls='ls --color=auto --classify=auto --group-directories-first'
+alias la='ls -A'
+alias ll='ls -lhgo'
+alias lla='ll -A'
+# cat with colours; plain text again as soon as it goes into a pipe or file.
+# The real one is \cat. Debian calls bat "batcat".
+for __bat in batcat bat; do command -v $__bat >/dev/null && alias cat="$__bat -pp"; done
+export EDITOR=nano
 alias grep='grep --color=auto'
 alias ..='cd ..'
 

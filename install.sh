@@ -93,8 +93,8 @@ backup_item() {
 # shortcut: drops lines that also appear in our .bashrc, so keep multi-line if/for blocks out of that file.
 keep_bashrc_additions() {
     [ -f "$HOME/.bashrc" ] || return 0
-    # -e: the prompt line of older versions of our .bashrc, not an addition.
-    additions=$(grep -Fxv -f "$SRC/.bashrc" -e "PS1='[\u@\h \W]\\$ '" "$HOME/.bashrc") || return 0
+    # -e: the prompt and ls lines of older versions of our .bashrc, not additions.
+    additions=$(grep -Fxv -f "$SRC/.bashrc" -e "PS1='[\u@\h \W]\\$ '" -e "alias ls='ls --color=auto'" "$HOME/.bashrc") || return 0
     touch "$HOME/.bashrc.local"
     case $(cat "$HOME/.bashrc.local") in
         *"$additions"*) ;;
@@ -165,9 +165,9 @@ PY
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package" (a full path works for anything outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit batcat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then

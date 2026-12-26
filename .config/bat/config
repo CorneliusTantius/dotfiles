@@ -1,0 +1,2 @@
+# Use the terminal's own colours, so it follows kitty.
+--theme=ansi

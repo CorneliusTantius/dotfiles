@@ -1,0 +1,43 @@
+# nano in the quiet-ui greys. Colours are the terminal's own: blue is kitty's
+# mid grey, lightblack the dark one.
+
+set linenumbers
+set autoindent
+set tabsize 4
+# Wrap long lines on screen only, between words; the file keeps them.
+set softwrap
+set atblanks
+
+set titlecolor blue
+set numbercolor lightblack
+set keycolor white
+set functioncolor lightblack
+set statuscolor lightwhite
+set promptcolor lightwhite
+set selectedcolor black,white
+set spotlightcolor black,yellow
+set errorcolor bold,red
+
+# Own syntax rules, as the ones nano brings use red and green for ordinary code.
+# The last syntax that fits a file name wins, so the general one comes first.
+# shortcut: one keyword list for all languages; include /usr/share/nano/*.nanorc for more.
+syntax "quiet" "."
+comment "#"
+color bold,lightwhite "\<(if|then|elif|else|fi|for|while|do|done|case|esac|in|function|return|def|class|import|from|as|with|try|except|raise|local|export|set)\>"
+color blue "'[^']*'|"([^"\]|\\.)*""
+color lightwhite "^[[:blank:]]*\[[^]]+\][[:blank:]]*$"
+color lightblack "(^|[[:blank:]])#.*"
+
+syntax "quiet-c" "\.([ch](pp)?|cc|[cm]?[jt]sx?|css|scss|go|rs|java|kt|swift|php|jsonc?|zig)$"
+comment "//"
+color bold,lightwhite "\<(if|else|for|while|do|switch|case|break|continue|return|function|const|let|var|class|interface|type|struct|enum|import|export|from|default|new|async|await|try|catch|throw|func|fn|pub|use|impl|match|package|public|private|static|void)\>"
+color blue "'([^'\]|\\.)*'|"([^"\]|\\.)*"|`[^`]*`"
+color lightblack "(^|[[:blank:]])//.*"
+color lightblack start="(^|[[:blank:]])/\*" end="\*/"
+
+syntax "quiet-md" "\.(md|markdown)$"
+color bold,lightwhite "^#+[[:blank:]].*"
+color bold,lightwhite "\*\*[^*]+\*\*"
+color blue "`[^`]+`"
+color lightblack "\]\([^)]*\)"
+color blue start="^[[:blank:]]*```" end="^[[:blank:]]*```[[:blank:]]*$"
