@@ -182,6 +182,22 @@ if new != text:
 PY
 }
 
+# Folders open in Nautilus; pictures, PDFs and videos in your default browser.
+# Only where nothing (or kitty) opens them now, so your own choices stay.
+open_files() {
+    command -v xdg-mime >/dev/null 2>&1 || return 0
+    backup_file .config/mimeapps.list
+    browser=$(xdg-mime query default text/html)
+    for type in inode/directory application/pdf \
+        image/png image/jpeg image/gif image/webp image/svg+xml image/avif image/bmp \
+        video/mp4 video/webm; do
+        case $(xdg-mime query default "$type") in ""|kitty-open.desktop) ;; *) continue ;; esac
+        app=$browser
+        [ "$type" = inode/directory ] && app=org.gnome.Nautilus.desktop
+        [ -z "$app" ] || xdg-mime default "$app" "$type" || echo "Warning: could not set what opens $type."
+    done
+}
+
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package" (a full path works for anything outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list, "icons" for
@@ -349,6 +365,7 @@ fi
 
 theme_firefox
 theme_zed
+open_files
 
 # If a mango session is running, apply the new configs now.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then

@@ -36,6 +36,7 @@
     "break",
     { "type": "memory", "key": "memory", "format": "{percentage-bar}  {#34}{used} of {total}" },
     { "type": "disk", "key": "disk", "folders": "/", "format": "{size-percentage-bar}  {#34}{size-used} of {size-total}" },
-    { "type": "battery", "key": "battery", "format": "{capacity-bar}  {#34}{capacity}" }
+    { "type": "battery", "key": "battery", "format": "{capacity-bar}  {#34}{capacity}" },
+    { "type": "command", "key": "charger", "text": "sh ~/.config/fastfetch/charger.sh" }
   ]
 }
