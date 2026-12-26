@@ -19,8 +19,8 @@ draw() {
     filled=$(( pct * width / 100 ))
     bar=$(printf '%*s' "$filled" '' | tr ' ' '#')
     rest=$(printf '%*s' $(( width - filled )) '' | tr ' ' '.')
-    # Red for the filled part, grey for the rest, like the rest of the rice.
-    printf '\033[H\033[2J\n  BRIGHTNESS  %3d%%\n\n  \033[31m%s\033[90m%s\033[0m\n\n' "$pct" "$bar" "$rest"
+    # Silver for the filled part, grey for the rest.
+    printf '\033[H\033[2J\n  BRIGHTNESS  %3d%%\n\n  \033[37m%s\033[90m%s\033[0m\n\n' "$pct" "$bar" "$rest"
     printf '  \033[90m</> 5%%   v/^ 1%%   1-9,0 set   q quit\033[0m'
 }
 

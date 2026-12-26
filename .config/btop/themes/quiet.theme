@@ -1,0 +1,51 @@
+# Quiet: greys and silver. Only heat turns red.
+
+# Text
+theme[main_bg]=""
+theme[main_fg]="#cfcfd1"
+theme[title]="#eeeeef"
+theme[hi_fg]="#eeeeef"
+theme[selected_bg]="#2c2c2e"
+theme[selected_fg]="#eeeeef"
+theme[inactive_fg]="#4a4a4b"
+theme[graph_text]="#9b9b9e"
+theme[meter_bg]="#2a2a2b"
+theme[proc_misc]="#9b9b9e"
+
+# Hairlines
+theme[cpu_box]="#3a3a3c"
+theme[mem_box]="#3a3a3c"
+theme[net_box]="#3a3a3c"
+theme[proc_box]="#3a3a3c"
+theme[div_line]="#2a2a2b"
+
+# Heat
+theme[temp_start]="#626265"
+theme[temp_mid]="#9b9b9e"
+theme[temp_end]="#e08f89"
+
+# Graphs and meters: the more, the brighter
+theme[cpu_start]="#626265"
+theme[cpu_mid]="#9b9b9e"
+theme[cpu_end]="#eeeeef"
+theme[process_start]="#626265"
+theme[process_mid]="#9b9b9e"
+theme[process_end]="#eeeeef"
+theme[free_start]="#626265"
+theme[free_mid]="#9b9b9e"
+theme[free_end]="#eeeeef"
+theme[cached_start]="#626265"
+theme[cached_mid]="#9b9b9e"
+theme[cached_end]="#eeeeef"
+theme[available_start]="#626265"
+theme[available_mid]="#9b9b9e"
+theme[available_end]="#eeeeef"
+theme[used_start]="#626265"
+theme[used_mid]="#9b9b9e"
+theme[used_end]="#eeeeef"
+theme[download_start]="#626265"
+theme[download_mid]="#9b9b9e"
+theme[download_end]="#eeeeef"
+theme[upload_start]="#626265"
+theme[upload_mid]="#9b9b9e"
+theme[upload_end]="#eeeeef"

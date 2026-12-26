@@ -1,0 +1,20 @@
+/* Quiet colours for libadwaita apps (Files, dialogs): neutral greys, silver instead of blue. */
+:root {
+  --accent-bg-color: #cfcfd1;
+  --accent-fg-color: #161617;
+  --accent-color: #cfcfd1;
+  --window-bg-color: #0d0d0e;
+  --window-fg-color: #eeeeef;
+  --view-bg-color: #0d0d0e;
+  --view-fg-color: #eeeeef;
+  --headerbar-bg-color: #0d0d0e;
+  --headerbar-fg-color: #eeeeef;
+  --headerbar-backdrop-color: #0d0d0e;
+  --sidebar-bg-color: #161617;
+  --sidebar-fg-color: #eeeeef;
+  --sidebar-backdrop-color: #161617;
+  --dialog-bg-color: #161617;
+  --dialog-fg-color: #eeeeef;
+  --popover-bg-color: #202022;
+  --popover-fg-color: #eeeeef;
+}

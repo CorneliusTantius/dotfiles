@@ -1,16 +1,19 @@
-/* Waybar style. Black, white, grey, one red accent (#d71921). */
+/* Waybar style. Quiet: near black, three greys, silver. Colour only says how something is. */
 
-@define-color bg      #000000;
-@define-color line    #262626;
-@define-color fg      #ffffff;
-@define-color dim     #8c8c8c;
-@define-color faint   #4d4d4d;
-@define-color accent  #d71921;
+@define-color surface #161617;
+@define-color line    #2a2a2b;
+@define-color lit     #4a4a4b;
+@define-color fg      #eeeeef;
+@define-color dim     #9b9b9e;
+@define-color faint   #626265;
+@define-color busy    #d3c394;
+@define-color danger  #e08f89;
 
 * {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 14px;
+  font-family: "Adwaita Sans", sans-serif;
+  font-size: 15px;
   font-weight: 500;
+  font-feature-settings: "tnum";
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -18,13 +21,20 @@
   min-height: 0;
 }
 
+/* One slim bar, the same shape as the windows below it */
 window#waybar {
   background: transparent;
-  color: @fg;
+  color: @dim;
+}
+
+window#waybar > box {
+  background: @surface;
+  border: 1px solid @line;
+  border-radius: 15px;
 }
 
 tooltip {
-  background: @bg;
+  background: @surface;
   border: 1px solid @line;
   border-radius: 14px;
 }
@@ -34,108 +44,90 @@ tooltip label {
   padding: 6px 4px;
 }
 
-/* Every top-level module is a black pill with a thin grey outline */
 #custom-launcher,
-#workspaces,
-#layout,
+#window,
 #clock,
-#status,
-#custom-external,
-#battery {
-  background: @bg;
-  color: @fg;
-  border: 1px solid @line;
-  border-radius: 17px;
-  padding: 0 16px;
-  transition: border-color 200ms ease, color 200ms ease;
-}
-
-#custom-launcher:hover,
-#clock:hover,
-#status:hover,
-#custom-external:hover,
-#battery:hover {
-  border-color: @faint;
-}
-
-/* The red dot opens the launcher */
-#custom-launcher {
-  color: @accent;
+#privacy,
+#custom-external {
   padding: 0 12px;
+  transition: color 140ms ease-out;
 }
 
-#custom-launcher:hover {
+/* What you point at lights up */
+#custom-launcher:hover,
+#custom-layout:hover,
+#custom-external:hover,
+#network:hover,
+#bluetooth:hover,
+#wireplumber:hover,
+#backlight:hover,
+#power-profiles-daemon:hover {
   color: @fg;
 }
 
-/* Tag dots: white = current, grey = has windows */
-#workspaces {
-  padding: 0 6px;
-}
-
+/* Workspace numbers: the current one sits on a raised spot */
 #workspaces button {
   background: transparent;
-  color: @faint;
-  padding: 0 5px;
-  border-radius: 0;
-  transition: color 200ms ease;
-}
-
-#workspaces button:hover {
-  background: transparent;
-  color: @fg;
-}
-
-#workspaces button.visible { color: #b3b3b3; }
-#workspaces button.active  { color: @fg; }
-#workspaces button.urgent  { color: @accent; }
-
-#layout {
   color: @dim;
+  padding: 0 8px;
+  margin: 3px 1px;
+  border-radius: 10px;
+  transition: color 140ms ease-out, background 140ms ease-out;
 }
 
+#workspaces button:hover { color: @fg; background: transparent; }
+#workspaces button.active { color: @fg; background: @line; font-weight: 600; }
+#workspaces button.urgent { color: @busy; }
+
+/* The layout is a small pill of its own */
+#custom-layout {
+  color: @dim;
+  border: 1px solid @lit;
+  border-radius: 12px;
+  padding: 0 10px;
+  margin: 4px 4px 4px 8px;
+  transition: color 140ms ease-out;
+}
+
+/* The window title is the quietest thing here */
+#window {
+  color: @dim;
+  font-weight: 400;
+}
+
+/* The one bright thing */
 #clock {
-  letter-spacing: 1px;
-  font-weight: 700;
+  color: @fg;
+  font-weight: 600;
 }
 
-/* Modules inside the shared status pill: spaced apart, with a thin grey
-   line between them */
+/* The screen or the microphone is in use */
+#privacy {
+  color: @busy;
+}
+
+/* What belongs together sits together; a hairline starts the power part */
+#power {
+  border-left: 1px solid @line;
+  margin: 7px 4px 7px 6px;
+}
+
 #network,
 #bluetooth,
 #wireplumber,
-#backlight {
-  padding: 0 12px;
+#backlight,
+#power-profiles-daemon,
+#battery {
+  padding: 0 9px;
+  transition: color 140ms ease-out;
 }
 
-#bluetooth,
-#wireplumber,
-#backlight {
-  border-left: 1px solid @line;
+#battery {
+  color: @fg;
 }
 
-#network                { color: @fg; }
-#network.disconnected   { color: @faint; }
-#bluetooth              { color: @dim; }
-#bluetooth.connected    { color: @fg; }
-#wireplumber            { color: @dim; }
-#wireplumber.muted      { color: @accent; }
-#backlight              { color: @dim; }
+#network.disconnected { color: @danger; }
+#wireplumber.muted    { color: @faint; }
 
-#battery.charging,
-#battery.plugged        { color: @fg; }
-#battery.warning        { color: @fg; border-color: @faint; }
-#battery.critical:not(.charging) {
-  color: @accent;
-  border-color: @accent;
-  animation: blink 1s steps(2) infinite alternate;
-}
-
-@keyframes blink {
-  to { color: @fg; }
-}
-
-/* Children already pad themselves */
-#status {
-  padding: 0 4px;
-}
+#battery.warning:not(.charging):not(.plugged)  { color: @busy; }
+#battery.critical:not(.charging):not(.plugged) { color: @danger; }

@@ -67,7 +67,10 @@ for_each_item() {
     "$1" ".local/share/applications/wallpaper.desktop"
     "$1" ".local/share/applications/monitor.desktop"
     "$1" ".local/share/applications/screenshot.desktop"
+    # Only the theme: ~/.config/ardia is the whole browser profile, too big to back up.
+    "$1" ".config/ardia/config/themes/quiet.json"
     for entry in "$SRC"/.config/*; do
+        [ "$(basename "$entry")" = ardia ] && continue
         "$1" ".config/$(basename "$entry")"
     done
 }
@@ -89,7 +92,8 @@ backup_item() {
 # shortcut: drops lines that also appear in our .bashrc, so keep multi-line if/for blocks out of that file.
 keep_bashrc_additions() {
     [ -f "$HOME/.bashrc" ] || return 0
-    additions=$(grep -Fxv -f "$SRC/.bashrc" "$HOME/.bashrc") || return 0
+    # -e: the prompt line of older versions of our .bashrc, not an addition.
+    additions=$(grep -Fxv -f "$SRC/.bashrc" -e "PS1='[\u@\h \W]\\$ '" "$HOME/.bashrc") || return 0
     touch "$HOME/.bashrc.local"
     case $(cat "$HOME/.bashrc.local") in
         *"$additions"*) ;;
@@ -114,9 +118,9 @@ install_item() {
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package" (a full path works for programs outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then
@@ -238,6 +242,10 @@ for_each_item install_item
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
     gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || true
+fi
+
+if command -v ardia >/dev/null 2>&1; then
+    ardia theme use quiet >/dev/null || echo "Warning: could not switch Ardia to the quiet theme."
 fi
 
 # If a mango session is running, apply the new configs now.

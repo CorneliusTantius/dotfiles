@@ -1,13 +1,13 @@
-# mako notifications. Black, white, red accent for urgent ones.
+# mako notifications. Quiet: the title is lit, the rest is grey. Red only when it is urgent.
 # All options: man 5 mako
-font=JetBrains Mono 11
-background-color=#000000
-text-color=#ffffff
-border-color=#262626
+font=Adwaita Sans 10
+background-color=#161617
+text-color=#eeeeef
+border-color=#2a2a2b
 border-size=1
-border-radius=16
-padding=14
-margin=14
+border-radius=20
+padding=16
+margin=8
 width=340
 anchor=top-right
 layer=overlay
@@ -15,16 +15,16 @@ icons=0
 default-timeout=5000
 max-visible=4
 outer-margin=10,14
-progress-color=over #262626
+progress-color=over #2a2a2b
 group-by=app-name
-format=<b>%s</b>\n%b
+format=<b>%s</b>\n<span color='#9b9b9e'>%b</span>
 
 [urgency=low]
-text-color=#8c8c8c
+text-color=#9b9b9e
 
 [grouped]
-format=<b>%s</b> <span color='#8c8c8c'>(%g)</span>\n%b
+format=<b>%s</b> <span color='#9b9b9e'>(%g)</span>\n<span color='#9b9b9e'>%b</span>
 
 [urgency=high]
-border-color=#d71921
+border-color=#e08f89
 default-timeout=15000

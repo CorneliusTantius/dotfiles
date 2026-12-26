@@ -12,7 +12,7 @@ set -eu
 
 DIR="$HOME/.config/wallpapers"
 STATE="$HOME/.cache/wallpaper"
-DEFAULT="wallhaven-l85dqy.png"
+DEFAULT="77701490013.jpg"
 NONE="none (black)"
 
 if [ "${1:-}" = restore ]; then

@@ -1,0 +1,2 @@
+# Esc closes it too, like the other bar popups
+esc_quit = true

@@ -1,0 +1,36 @@
+# wiremix (click the volume in the bar). Quiet: silver bars, red only when it clips.
+# All options: https://github.com/tsowell/wiremix/blob/main/wiremix.toml
+theme = "quiet"
+char_set = "quiet"
+# Esc closes it, like the other bar popups
+keybindings = [ { key = "Esc", action = "Exit" } ]
+
+[themes.quiet]
+default_device = { fg = "Gray" }
+default_stream = { fg = "Gray" }
+selector = { fg = "Gray" }
+tab = { fg = "Blue" }
+tab_selected = { fg = "White", add_modifier = "BOLD" }
+tab_marker = { fg = "DarkGray" }
+node_title = { fg = "White" }
+node_target = { fg = "Blue" }
+volume = { fg = "Blue" }
+volume_empty = { fg = "DarkGray" }
+volume_filled = { fg = "Gray" }
+meter_active = { fg = "Gray" }
+meter_center_active = { fg = "Gray" }
+dropdown_icon = { fg = "Blue" }
+dropdown_border = { fg = "DarkGray" }
+dropdown_item = { fg = "Blue" }
+dropdown_selected = { fg = "White", add_modifier = "BOLD" }
+help_border = { fg = "DarkGray" }
+
+[char_sets.quiet]
+default_device = "●"
+default_stream = "●"
+selector_top = "│"
+selector_middle = "│"
+selector_bottom = "│"
+tab_marker_left = " "
+tab_marker_right = " "
+volume_empty = "━"

@@ -1,25 +1,52 @@
-// Waybar (Nothing-style: black pills, white text, red accent)
+// Waybar (quiet: one slim dark bar, grey names, lit values)
 // Modules: https://github.com/Alexays/Waybar/wiki/Modules
 {
   "layer": "top",
   "position": "top",
-  "height": 34,
-  "margin-top": 12,
-  "margin-left": 16,
-  "margin-right": 16,
-  "spacing": 12,
+  "height": 30,
+  "margin-top": 8,
+  "margin-left": 8,
+  "margin-right": 8,
+  "spacing": 0,
 
-  "modules-left": ["custom/launcher", "mango/workspaces", "mango/layout"],
+  "modules-left": ["custom/launcher", "mango/workspaces", "custom/layout", "mango/window"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/external", "group/status", "battery"],
+  "modules-right": ["privacy", "custom/external", "group/status", "group/power"],
 
-  // Network, Bluetooth, volume and brightness share one pill
+  // Network, Bluetooth, volume and brightness sit together
   "group/status": {
     "orientation": "horizontal",
     "modules": ["network", "bluetooth", "wireplumber", "backlight"]
   },
 
-  // Pill shown only when an external display is connected
+  // Power profile (click to switch) and battery sit together
+  "group/power": {
+    "orientation": "horizontal",
+    "modules": ["power-profiles-daemon", "battery"]
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "format-icons": {
+      "default": "Balanced",
+      "performance": "Performance",
+      "balanced": "Balanced",
+      "power-saver": "Saver"
+    },
+    "tooltip": false
+  },
+
+  // Shown only while an app shares the screen or uses the microphone; hover for which one
+  "privacy": {
+    "icon-size": 14,
+    "icon-spacing": 8,
+    "modules": [
+      { "type": "screenshare", "tooltip-icon-size": 16 },
+      { "type": "audio-in", "tooltip-icon-size": 16 }
+    ]
+  },
+
+  // Shown only when an external display is connected
   "custom/external": {
     "exec": "sh ~/.config/waybar/external-monitor.sh",
     "on-click": "sh ~/.config/mango/monitor-layout.sh",
@@ -28,41 +55,41 @@
     "tooltip": false
   },
 
-  // The red dot: click to open the launcher (same as Ctrl+Space)
+  // The dot: click to open the launcher (same as Ctrl+Space)
   "custom/launcher": {
     "format": "●",
     "on-click": "fuzzel",
-    "tooltip": false
+    "tooltip-format": "Ctrl+Space  open an app"
   },
 
-  // Tags as dots: filled = current, hollow = has windows
+  // Workspace numbers: the current one and those with windows
   "mango/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "default": "○",
-      "active": "●",
-      "urgent": "●",
-      "empty": "·"
-    },
+    "format": "{value}",
     "hide-empty": true,
     "on-click": "activate"
   },
 
-  "mango/layout": {
-    "format": "{symbol}",
-    "on-click": "sh ~/.config/mango/next-layout.sh",
-    "tooltip": false
+  // SC, TL or FL (scrolling, tiling, floating); hover for the name and keys
+  "custom/layout": {
+    "exec": "exec python3 ~/.config/waybar/layout.py",
+    "return-type": "json",
+    "on-click": "sh ~/.config/mango/next-layout.sh"
+  },
+
+  "mango/window": {
+    "format": "{title}",
+    "max-length": 60
   },
 
   "clock": {
-    "format": "{:%H:%M}",
-    "format-alt": "{:%a %d %b  %H:%M}",
+    "format": "<span color='#9b9b9e' weight='500'>{:%a %d %b</span>   %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
       "format": {
-        "today": "<span color='#d71921'><b>{}</b></span>",
-        "weekdays": "<span color='#6b6b6b'>{}</span>"
+        "today": "<span color='#eeeeef'><b>{}</b></span>",
+        "weekdays": "<span color='#9b9b9e'>{}</span>",
+        "days": "<span color='#9b9b9e'>{}</span>"
       }
     }
   },
@@ -72,33 +99,49 @@
   //   Brightness: brightness.sh (in this folder)
   "bluetooth": {
     "format": "BT",
-    "format-connected": "BT {num_connections}",
-    "format-off": "BT OFF",
+    "format-connected": "BT <span color='#eeeeef'>{num_connections}</span>",
+    "format-off": "BT off",
     "format-disabled": "",
-    "on-click": "kitty --class=popup bluetui",
+    "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup bluetui",
     "tooltip": false
   },
 
   "network": {
     "format-wifi": "{essid}",
-    "format-ethernet": "WIRED",
-    "format-disconnected": "OFFLINE",
-    "on-click": "kitty --class=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
+    "format-ethernet": "Wired",
+    "format-disconnected": "Offline",
+    "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
     "tooltip": false
   },
 
   "wireplumber": {
-    "format": "VOL {volume}",
-    "format-muted": "MUTE",
+    "format": "Vol {icon}",
+    "format-icons": [
+      "<span color='#cfcfd1'></span><span color='#4a4a4b'>━━━━━</span>",
+      "<span color='#cfcfd1'>━</span><span color='#4a4a4b'>━━━━</span>",
+      "<span color='#cfcfd1'>━━</span><span color='#4a4a4b'>━━━</span>",
+      "<span color='#cfcfd1'>━━━</span><span color='#4a4a4b'>━━</span>",
+      "<span color='#cfcfd1'>━━━━</span><span color='#4a4a4b'>━</span>",
+      "<span color='#cfcfd1'>━━━━━</span><span color='#4a4a4b'></span>"
+    ],
+    "format-muted": "Muted",
     "scroll-step": 2,
-    "on-click": "kitty --class=popup wiremix --tab output --mouse",
+    "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup wiremix --tab output --mouse",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "tooltip": false
   },
 
   "backlight": {
-    "format": "☼ {percent}",
-    "on-click": "kitty --class=popup-small bash ~/.config/waybar/brightness.sh",
+    "format": "☼ {icon}",
+    "format-icons": [
+      "<span color='#cfcfd1'></span><span color='#4a4a4b'>━━━━━</span>",
+      "<span color='#cfcfd1'>━</span><span color='#4a4a4b'>━━━━</span>",
+      "<span color='#cfcfd1'>━━</span><span color='#4a4a4b'>━━━</span>",
+      "<span color='#cfcfd1'>━━━</span><span color='#4a4a4b'>━━</span>",
+      "<span color='#cfcfd1'>━━━━</span><span color='#4a4a4b'>━</span>",
+      "<span color='#cfcfd1'>━━━━━</span><span color='#4a4a4b'></span>"
+    ],
+    "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup-small bash ~/.config/waybar/brightness.sh",
     "tooltip": false
   },
 
@@ -111,6 +154,6 @@
       "warning": 20,
       "critical": 10
     },
-    "tooltip": false
+    "tooltip-format": "{timeTo}\n{power:.1f} W"
   }
 }
