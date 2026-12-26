@@ -1,0 +1,76 @@
+#!/bin/sh
+# The login screen of the first text console: a moon, the name of the computer,
+# and your name. Checking the password stays with the normal login program.
+# Set up by login-theme-install.sh.
+
+esc=$(printf '\033')
+
+# The 16 console colours, as in the terminal
+n=0
+for c in 1e1e1e e08f89 a5c4ae d3c394 9b9b9e b5b5b8 cfcfd1 9b9b9e \
+    4a4a4b edaaa5 bed6c5 e3d6b0 cfcfd1 cfcfd1 eeeeef eeeeef; do
+    printf '%s]P%X%s' "$esc" "$n" "$c"
+    n=$((n + 1))
+done
+
+moon="$(printf '%b' '                 \033[22;37m░\033[90m▓▓▓▓▓▓▓▓▓▓▒
+            \033[22;37m▒▓▓▓▓▓▒░░░▒░░░░░\033[90m▓▓▓▒▒░
+         \033[90m▓▓\033[22;37m░▒▓▓▓▓▓▓▒▒▒▒▒▒░░\033[90m▓▓▒▒▓▓▒▒░░
+       \033[22;37m░░░░░▒███▓▓▓▓▓▓▒▒▒░\033[90m▓▓▓▓▓▓▓▓▒▒░░░
+     \033[22;37m░▓████▒▓████▓▓▓▓▓▓▒░░\033[90m▓▒▒▒▒▒▒▒▒▒░░░░░
+    \033[90m▓\033[22;37m░▒██████████▓▓▓▓▒░░░\033[90m▓▒▒▒▒▒▒░▒▒▒░░░░░░
+   \033[22;37m░░░▓██████████▓▓▓▒░\033[90m▓▓▒▒▓▓▒▒▒▒▒▒▒░░░░░░░░
+  \033[90m▓▒▓\033[22;37m▒▓▓███████████▓▒░\033[90m▓▓▒▒▓▓▒▒▒▒▒▒░░░░░░░░░░
+ \033[22;37m░▒▒▒▒░░▒▓▓█████▓▓███▓▒░\033[90m▓▓▒▒▒▒▒▒▒▒░░░░░░░░░░░
+ \033[90m▓\033[22;37m▒██▓░▒▓▓▓▓▓▓██▒▓████▓▒\033[90m▓▓▒▒▒▓▓▓▓▒▒░░░░░░░░░░
+\033[90m▓▓\033[22;37m░▓█▓▓▓▒▒▒▒▒░▒▓▓████▓▒▒\033[90m▓▒▒▒▒▒▒▓▓▒▒░░░░░░░░░░░
+\033[90m▓\033[22;37m░▒██████▓▓▓▓▓▓▓▓▓▓▓▓▓▒░\033[90m▓▒▓▓▓▓▓▓▓▒▒░░░░░░░░░░░
+\033[90m▓\033[22;37m░▓███████▓▓▓▓▓▓▓▓▓▓▓▒▒▒░\033[90m▓▓\033[22;37m░\033[90m▓▓▓▒▒▒░░░░░░░░░░░░
+ \033[22;37m▒████▓▓██▓▓▓▓▓▓▒▓▓▒▒▒▒▒░\033[90m▓▓▓▓▒▒▒▒▒░░░░░░░░░░░
+ \033[22;37m▓█▓▓████▓▓▓▓▓▒▒▒▓▒░░▒▒░\033[90m▓▓▒▒▓▒▒▒▒░░░░░░░░░░░░
+  \033[22;37m▓▓▓██▓▓▓▓▓▒▒▒▒▒▓░\033[90m▓\033[22;37m░▒▒▒░\033[90m▓▒▒░░░░░░░░░░░░░░░░
+   \033[22;37m▓▓██▓▓▓▒▒▒▒▒▒▒▒\033[90m▓\033[22;37m░░▒░░\033[90m▒▒▒░░░░░░░░░░░░░░░░
+    \033[22;37m▒▒▒▒▓▓▒▒▒▒▒░░░░░░░\033[90m▓▒▒▒▒░░░░░░░░░░░░░░░
+     \033[90m▓▓\033[22;37m░░▒░░░░░░░░\033[90m▓▓▓▓▓▒░░░░░░░░░░░░░░░░░
+       \033[90m▒▓▓▒▒▒▓\033[22;37m░\033[90m▓▓▓▓▓▓▒▒░░░░░░░░░░░░░░░░
+         \033[90m░░▒▒▓▓▓▓▒▒▒▒▒░░░░░░░░░░░░░░░
+            \033[90m░▒▒▒▒▒░░░░░░░░░░░░░░░░
+                 \033[90m░░░░░░░░░░░░')"
+moon_width=46
+moon_height=23
+
+at() { printf '%s[%d;%dH' "$esc" "$1" "$2"; }
+
+# After a quiet start the console only takes its real size once something is
+# written on it, a moment later. Without this the screen is not centred.
+printf .
+sleep 0.3
+
+while :; do
+    size=$(stty size 2>/dev/null) || size=
+    rows=${size% *}; cols=${size#* }
+    [ "${rows:-0}" -gt 0 ] && [ "${cols:-0}" -gt 0 ] || { rows=25; cols=80; }
+    printf '%s[0m%s[2J' "$esc" "$esc"
+
+    # A small console gets no moon
+    height=5
+    [ "$rows" -gt $((moon_height + 9)) ] && height=$((moon_height + 7))
+    row=$(((rows - height) / 2 + 1))
+    if [ "$height" -gt 5 ]; then
+        left=$(((cols - moon_width) / 2 + 1))
+        printf '%s\n' "$moon" | while IFS= read -r line; do
+            at "$row" "$left"; printf '%s' "$line"
+            row=$((row + 1))
+        done
+        row=$((row + moon_height + 2))
+    fi
+
+    host=$(cat /etc/hostname 2>/dev/null)
+    at "$row" $(((cols - ${#host}) / 2 + 1)); printf '%s[97m%s' "$esc" "$host"
+    left=$(((cols - 20) / 2 + 1))
+    at $((row + 3)) "$left"; printf '%s[22;37mName:     %s[97m' "$esc" "$esc"
+    IFS= read -r name || exit 1
+    [ -n "$name" ] || continue
+    at $((row + 4)) "$left"; printf '%s[22;37m' "$esc"
+    exec login -p -- "$name"
+done
