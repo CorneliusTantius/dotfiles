@@ -359,7 +359,9 @@ fi
 # Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || true
+    # The built-in theme; gtk-3.0/settings.ini makes it dark. "Adwaita-dark" is a
+    # package of its own, and without it GTK 3 and Qt apps come up light.
+    gsettings set org.gnome.desktop.interface gtk-theme Adwaita 2>/dev/null || true
     [ -d /usr/share/icons/Vimix-cursors ] && gsettings set org.gnome.desktop.interface cursor-theme Vimix-cursors 2>/dev/null || true
     [ -d /usr/share/icons/Tela-circle-grey-dark ] && gsettings set org.gnome.desktop.interface icon-theme Tela-circle-grey-dark 2>/dev/null || true
 fi
