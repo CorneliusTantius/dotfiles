@@ -115,6 +115,33 @@ install_item() {
     fi
 }
 
+# Theme every Firefox profile. Only adds lines to its user.js, userChrome.css
+# and userContent.css, so your own ones stay.
+theme_firefox() {
+    for prefs in "$HOME"/.mozilla/firefox/*/prefs.js \
+        "$HOME"/.config/mozilla/firefox/*/prefs.js \
+        "$HOME"/.var/app/org.mozilla.firefox/.mozilla/firefox/*/prefs.js \
+        "$HOME"/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js \
+        "$HOME"/snap/firefox/common/.mozilla/firefox/*/prefs.js; do
+        [ -f "$prefs" ] || continue
+        profile=$(dirname "$prefs")
+        mkdir -p "$profile/chrome"
+        cp "$SRC/firefox/quiet.css" "$profile/chrome/quiet.css"
+        # An @import only counts at the top of the file.
+        for css in "$profile/chrome/userChrome.css" "$profile/chrome/userContent.css"; do
+            touch "$css"
+            grep -qF 'quiet.css' "$css" && continue
+            old=$(cat "$css")
+            printf '@import "quiet.css";\n%s\n' "$old" > "$css"
+        done
+        # Firefox ignores these files without this setting. The blank line is
+        # for a user.js that does not end in a newline.
+        pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+        grep -qxF "$pref" "$profile/user.js" 2>/dev/null || printf '\n%s\n' "$pref" >> "$profile/user.js"
+        echo "Firefox themed: restart it to see the new look."
+    done
+}
+
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package" (a full path works for programs outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list.
@@ -247,6 +274,8 @@ fi
 if command -v ardia >/dev/null 2>&1; then
     ardia theme use quiet >/dev/null || echo "Warning: could not switch Ardia to the quiet theme."
 fi
+
+theme_firefox
 
 # If a mango session is running, apply the new configs now.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then

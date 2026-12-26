@@ -1,0 +1,78 @@
+/* Firefox in the quiet look: near black, three greys, silver.
+   install.sh copies this into every Firefox profile and imports it from
+   userChrome.css (the window) and userContent.css (the new tab page). */
+
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root {
+    color-scheme: dark !important;
+
+    /* Window, toolbar and sidebar */
+    --lwt-accent-color: #0d0d0e !important;
+    --lwt-accent-color-inactive: #0d0d0e !important;
+    --lwt-text-color: #9b9b9e !important;
+    --toolbox-bgcolor: #0d0d0e !important;
+    --toolbox-bgcolor-inactive: #0d0d0e !important;
+    --toolbox-textcolor: #9b9b9e !important;
+    --toolbox-textcolor-inactive: #9b9b9e !important;
+    --toolbar-bgcolor: #0d0d0e !important;
+    --toolbar-color: #9b9b9e !important;
+    --toolbarbutton-icon-fill: #9b9b9e !important;
+    --toolbarbutton-hover-background: rgba(255, 255, 255, 0.06) !important;
+    --toolbarbutton-active-background: rgba(255, 255, 255, 0.12) !important;
+    --toolbarbutton-border-radius: 10px !important;
+    --chrome-content-separator-color: #262627 !important;
+    --sidebar-background-color: #0d0d0e !important;
+    --sidebar-text-color: #9b9b9e !important;
+    --sidebar-border-color: #262627 !important;
+
+    /* Tabs */
+    --tab-selected-bgcolor: #202022 !important;
+    --tab-selected-textcolor: #eeeeef !important;
+    --tab-hover-background-color: rgba(255, 255, 255, 0.05) !important;
+    --tab-border-radius: 10px !important;
+    --tab-loading-fill: #cfcfd1 !important;
+
+    /* Address bar */
+    --toolbar-field-background-color: #161617 !important;
+    --toolbar-field-color: #eeeeef !important;
+    --toolbar-field-border-color: #2a2a2b !important;
+    --toolbar-field-focus-background-color: #161617 !important;
+    --toolbar-field-focus-color: #eeeeef !important;
+    --toolbar-field-focus-border-color: #4a4a4b !important;
+    --urlbarView-highlight-background: #2c2c2e !important;
+    --urlbarView-highlight-color: #eeeeef !important;
+
+    /* Menus and popups */
+    --arrowpanel-background: #161617 !important;
+    --arrowpanel-color: #eeeeef !important;
+    --arrowpanel-border-color: #2a2a2b !important;
+    --arrowpanel-border-radius: 20px !important;
+    --panel-separator-color: #2a2a2b !important;
+
+    /* Accent */
+    --color-accent-primary: #cfcfd1 !important;
+    --color-accent-primary-hover: #dcdcdd !important;
+    --color-accent-primary-active: #b5b5b8 !important;
+    --focus-outline-color: #cfcfd1 !important;
+  }
+
+  #navigator-toolbox {
+    background: #0d0d0e !important;
+    border-bottom-color: #262627 !important;
+  }
+
+  .tab-background {
+    box-shadow: none !important;
+  }
+}
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root,
+  body {
+    --newtab-background-color: #0d0d0e !important;
+    --newtab-background-color-secondary: #161617 !important;
+    --newtab-text-primary-color: #eeeeef !important;
+    --newtab-primary-action-background: #cfcfd1 !important;
+    background-color: #0d0d0e !important;
+  }
+}

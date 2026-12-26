@@ -25,7 +25,8 @@ The same script is the installer on a blank Arch/CachyOS tty and the updater on 
 3. enables `bluetooth` and `NetworkManager` (it warns if `iwd` is still enabled, since the two conflict) and adds you to the `video` group;
 4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked). Lines other tools added to your `~/.bashrc` (nvm, conda...) are first moved to `~/.bashrc.local`, which `.bashrc` sources; put your own machine-specific lines there too;
 5. sets GTK 2/3/4 apps to dark mode (`.gtkrc-2.0`, `gtk-3.0`, `gtk-4.0`, and the gsettings `color-scheme` for libadwaita apps);
-6. reloads mango, mako and waybar if a session is running.
+6. themes every Firefox profile it finds (`firefox/quiet.css`), keeping your own `userChrome.css`, `userContent.css` and `user.js` lines; restart Firefox to see it;
+7. reloads mango, mako and waybar if a session is running.
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.
 

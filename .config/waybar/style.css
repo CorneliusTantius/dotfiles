@@ -11,7 +11,7 @@
 
 * {
   font-family: "Adwaita Sans", sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   font-feature-settings: "tnum";
   border: none;
@@ -30,7 +30,7 @@ window#waybar {
 window#waybar > box {
   background: @surface;
   border: 1px solid @line;
-  border-radius: 15px;
+  border-radius: 19px;
 }
 
 tooltip {
@@ -70,7 +70,7 @@ tooltip label {
   background: transparent;
   color: @dim;
   padding: 0 8px;
-  margin: 3px 1px;
+  margin: 4px 1px;
   border-radius: 10px;
   transition: color 140ms ease-out, background 140ms ease-out;
 }
@@ -109,7 +109,7 @@ tooltip label {
 /* What belongs together sits together; a hairline starts the power part */
 #power {
   border-left: 1px solid @line;
-  margin: 7px 4px 7px 6px;
+  margin: 10px 4px 10px 6px;
 }
 
 #network,
