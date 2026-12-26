@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sleep, log out, restart or shut down, picked from fuzzel (Super+Esc or the "Power" fuzzel entry).
+# Sleep, log out, restart or shut down, picked from fuzzel (Super+Esc or "Settings" in fuzzel).
 
 set -eu
 

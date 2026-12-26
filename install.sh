@@ -66,10 +66,7 @@ for_each_item() {
     "$1" ".bashrc"
     "$1" ".bash_profile"
     "$1" ".gtkrc-2.0"
-    "$1" ".local/share/applications/wallpaper.desktop"
-    "$1" ".local/share/applications/monitor.desktop"
-    "$1" ".local/share/applications/screenshot.desktop"
-    "$1" ".local/share/applications/power.desktop"
+    "$1" ".local/share/applications/settings.desktop"
     # Only the theme: ~/.config/ardia is the whole browser profile, too big to back up.
     "$1" ".config/ardia/config/themes/quiet.json"
     for entry in "$SRC"/.config/*; do
@@ -338,6 +335,12 @@ for_each_item install_item
 # Wallpapers of older versions; the backup above still has them this once.
 for old in 77701490013.jpg wallhaven-jel1jq.jpg wallhaven-l85dqy.png wallhaven-lydkg2.jpg wallhaven-yqwmod.jpg; do
     rm -f "$HOME/.config/wallpapers/$old"
+done
+
+# Launcher entries of older versions, now together under "Settings".
+for old in wallpaper monitor screenshot power; do
+    old=.local/share/applications/$old.desktop
+    [ ! -e "$HOME/$old" ] || { backup_file "$old"; rm -f "$HOME/$old"; }
 done
 
 # Git colours: only a line in ~/.gitconfig that points to our file.

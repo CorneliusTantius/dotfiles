@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=Monitor, wallpaper, sound, power and more
+Comment=Wallpaper, monitor, sound, Wi-Fi, Bluetooth, screenshot, shortcuts and power
+Keywords=monitor;display;screen;resolution;refresh;layout;wallpaper;background;theme;sound;volume;audio;wifi;wi-fi;network;bluetooth;screenshot;capture;shortcuts;keys;power;sleep;suspend;logout;restart;reboot;shutdown;
+Exec=sh -c "sh ~/.config/mango/settings.sh"
+Terminal=false
+Categories=Settings;

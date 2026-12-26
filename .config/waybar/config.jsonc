@@ -55,11 +55,11 @@
     "tooltip": false
   },
 
-  // The dot: click to open the launcher (same as Ctrl+Space)
+  // The dot: click to open the launcher (same as Super+Space)
   "custom/launcher": {
     "format": "●",
     "on-click": "fuzzel",
-    "tooltip-format": "Ctrl+Space  open an app"
+    "tooltip-format": "Super+Space  open an app\nSuper+/  all shortcuts"
   },
 
   // Workspace numbers: the current one and those with windows

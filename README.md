@@ -35,6 +35,10 @@ Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to ski
 
 If the computer starts with Limine, `sh limine-theme-install.sh` gives its menu the same look. Only colours and picture change, not the boot entries. `sh limine-theme-install.sh undo` puts the old look back.
 
+## Login screen
+
+`sh login-theme-install.sh` gives the text login on the first console a centred, quiet look; `Ctrl+Alt+F2` keeps the normal one. The password is still checked by the normal `login`. `sh login-theme-install.sh undo` takes it off again.
+
 ## Backup
 
 Before overwriting anything, the script backs up existing files to `~/.dotfiles-backup`. Only the latest backup is kept: each run replaces the previous one. Running the script again therefore backs up the dotfiles that were installed last time, so keep your own copies of anything you want to preserve.

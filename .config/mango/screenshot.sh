@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pick a screenshot action from fuzzel (the "Screenshot" fuzzel entry).
+# Pick a screenshot action from fuzzel ("Settings" in fuzzel).
 # Area shots use slurp; "copy" goes to the clipboard, "save" to ~/Pictures/Screenshots.
 
 set -eu

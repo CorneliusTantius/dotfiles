@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Power
-GenericName=Sleep, log out, restart, shut down
-Comment=Sleep, log out, restart or shut down
-Keywords=power;sleep;suspend;logout;restart;reboot;shutdown;poweroff;
-Exec=sh -c "sh ~/.config/mango/power.sh"
-Terminal=false
-Categories=System;

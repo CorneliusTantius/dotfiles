@@ -2,7 +2,7 @@
 # Pick a wallpaper from ~/.config/wallpapers with fuzzel and show it with swaybg.
 #
 # Usage:
-#   sh wallpaper.sh            pick from a menu (the "Wallpaper" fuzzel entry)
+#   sh wallpaper.sh            pick from a menu ("Settings" in fuzzel)
 #   sh wallpaper.sh restore    show the last pick (run by mango at startup)
 #
 # The pick is remembered in ~/.local/state/wallpaper. "none (black)" turns the
