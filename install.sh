@@ -212,8 +212,8 @@ setup_system() {
     # iwd and NetworkManager fight over Wi-Fi. Not disabled here: that would
     # drop the connection mid-install.
     if systemctl is-enabled iwd >/dev/null 2>&1; then
-        echo "Note: iwd is enabled and conflicts with NetworkManager. To switch, run:"
-        echo "  sh migrate-impala-to-wlctl.sh"
+        echo "Note: iwd is enabled and conflicts with NetworkManager. To switch (Wi-Fi drops for a moment), run:"
+        echo "  sudo systemctl disable --now iwd && sudo systemctl restart NetworkManager"
     fi
     if command -v bluetoothctl >/dev/null 2>&1; then
         $SUDO systemctl enable --now bluetooth.service || echo "Warning: could not enable bluetooth."

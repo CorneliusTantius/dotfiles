@@ -29,26 +29,6 @@ The same script is the installer on a blank Arch/CachyOS tty and the updater on 
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.
 
-## Moving from foot to kitty
-
-Older versions of these dotfiles used the foot terminal. To switch, run inside the desktop:
-
-```sh
-sh migrate-foot-to-kitty.sh
-```
-
-It installs kitty, points mango, waybar and fuzzel at it, and removes foot once kitty has opened a window. Your old foot config is kept in `~/.config/foot.bak`.
-
-## Moving from iwd/impala to NetworkManager/wlctl
-
-Older versions of these dotfiles used iwd and impala for Wi-Fi. To switch a machine set up that way, run as your normal user:
-
-```sh
-sh migrate-impala-to-wlctl.sh
-```
-
-It installs NetworkManager and wlctl, copies the Wi-Fi networks saved in iwd into NetworkManager (WPA2 and open ones; reconnect WPA3-only and enterprise networks by hand), disables iwd, and once NetworkManager is online removes iwd, impala and their files. It then installs the new waybar config.
-
 ## Backup
 
 Before overwriting anything, the script backs up existing files to `~/.dotfiles-backup`. Only the latest backup is kept: each run replaces the previous one. Running the script again therefore backs up the dotfiles that were installed last time, so keep your own copies of anything you want to preserve.
