@@ -36,17 +36,17 @@ Before overwriting anything, the script backs up existing files to `~/.dotfiles-
 
 ## Restore
 
-To put back the files from the last backup:
+To undo the last install:
 
 ```sh
 sh restore.sh
 ```
 
-This copies `~/.dotfiles-backup` over your home directory. Files that had no backup are left as they are.
+This copies `~/.dotfiles-backup` over your home directory and removes the files that install added (listed in `~/.dotfiles-backup.new`), including the Firefox theme and the git colours. Edits you made to those files since then are lost. Packages, services, and the themes set in Ardia and gsettings stay as they are.
 
 ## Clean up the backup
 
-To delete `~/.dotfiles-backup` once you no longer need it:
+To delete `~/.dotfiles-backup` and `~/.dotfiles-backup.new` once you no longer need it:
 
 ```sh
 sh cleanup-backup.sh

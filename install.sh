@@ -26,6 +26,8 @@ fi
 
 REPO_URL="https://github.com/CorneliusTantius/dotfiles.git"
 BACKUP_DIR="$HOME/.dotfiles-backup"
+# Files that did not exist before this run; restore.sh removes them.
+NEW_FILES="$HOME/.dotfiles-backup.new"
 TMP=""
 
 cleanup() {
@@ -84,6 +86,20 @@ backup_item() {
         cp -a "$dst" "$BACKUP_DIR/$rel"
         backed_up=1
     fi
+    (cd "$SRC" && find "$rel" -type f) | while IFS= read -r file; do
+        [ -e "$HOME/$file" ] || printf '%s\n' "$file" >> "$NEW_FILES"
+    done
+}
+
+# The same for one file ($1, relative to $HOME) that is changed in place.
+backup_file() {
+    if [ -e "$HOME/$1" ]; then
+        mkdir -p "$BACKUP_DIR/$(dirname "$1")"
+        cp -a "$HOME/$1" "$BACKUP_DIR/$1"
+        backed_up=1
+    else
+        printf '%s\n' "$1" >> "$NEW_FILES"
+    fi
 }
 
 # Move lines that tools added to ~/.bashrc (nvm, conda, ...) into
@@ -126,6 +142,9 @@ theme_firefox() {
         "$HOME"/snap/firefox/common/.mozilla/firefox/*/prefs.js; do
         [ -f "$prefs" ] || continue
         profile=$(dirname "$prefs")
+        for file in chrome/quiet.css chrome/userChrome.css chrome/userContent.css user.js; do
+            backup_file "${profile#"$HOME"/}/$file"
+        done
         mkdir -p "$profile/chrome"
         cp "$SRC/firefox/quiet.css" "$profile/chrome/quiet.css"
         # An @import only counts at the top of the file.
@@ -146,6 +165,7 @@ theme_firefox() {
 # Switch Zed to the quiet theme. Changes only the theme in your settings.json.
 theme_zed() {
     { command -v zeditor || command -v zed; } >/dev/null 2>&1 || return 0
+    backup_file .config/zed/settings.json
     python3 - "$HOME/.config/zed/settings.json" <<'PY' || echo "Warning: could not switch Zed to the Quiet theme."
 import os, re, sys
 path = sys.argv[1]
@@ -293,7 +313,7 @@ setup_system() {
 install_deps
 
 # Replace the previous backup with a fresh one.
-rm -rf "$BACKUP_DIR"
+rm -rf "$BACKUP_DIR" "$NEW_FILES"
 backed_up=0
 for_each_item backup_item
 

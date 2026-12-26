@@ -1,21 +1,38 @@
 #!/bin/sh
-# Restore the last backup made by install.sh.
+# Undo the last run of install.sh.
 #
-# Copies everything in $HOME/.dotfiles-backup back into $HOME, overwriting
-# the files that install.sh put there. Files that had no backup (for example
-# new config files that did not exist before) are left in place.
+# Copies everything in $HOME/.dotfiles-backup back into $HOME, overwriting the
+# files that install.sh put there, and removes the files that did not exist
+# before (listed in $HOME/.dotfiles-backup.new). Changes made to those files
+# since then are lost. Installed or removed packages, system services, and the
+# themes set in Ardia and gsettings stay as they are.
 #
 # Usage: sh restore.sh
 
 set -eu
 
 BACKUP_DIR="$HOME/.dotfiles-backup"
+NEW_FILES="$HOME/.dotfiles-backup.new"
 
-if [ ! -d "$BACKUP_DIR" ]; then
+if [ ! -d "$BACKUP_DIR" ] && [ ! -f "$NEW_FILES" ]; then
     echo "No backup found at $BACKUP_DIR." >&2
     exit 1
 fi
 
-cp -a "$BACKUP_DIR/." "$HOME/"
+[ ! -d "$BACKUP_DIR" ] || cp -a "$BACKUP_DIR/." "$HOME/"
 
-echo "Restored backup from $BACKUP_DIR."
+if [ -f "$NEW_FILES" ]; then
+    cd "$HOME"
+    while IFS= read -r file; do
+        rm -f "$file"
+        # Folders that are empty now go too.
+        rmdir -p "$(dirname "$file")" 2>/dev/null || true
+    done < "$NEW_FILES"
+fi
+
+# ~/.gitconfig keeps your name and logins, so only our line comes out of it.
+if [ ! -f "$HOME/.config/git/quiet.conf" ] && command -v git >/dev/null 2>&1; then
+    git config --global --fixed-value --unset-all include.path '~/.config/git/quiet.conf' 2>/dev/null || true
+fi
+
+echo "Undid the last install. Log out and in again to see it everywhere."
