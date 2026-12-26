@@ -26,7 +26,8 @@ The same script is the installer on a blank Arch/CachyOS tty and the updater on 
 4. copies `.bashrc`, `.bash_profile` and everything in `.config/` into your home directory (copied, not symlinked). Lines other tools added to your `~/.bashrc` (nvm, conda...) are first moved to `~/.bashrc.local`, which `.bashrc` sources; put your own machine-specific lines there too;
 5. sets GTK 2/3/4 apps to dark mode (`.gtkrc-2.0`, `gtk-3.0`, `gtk-4.0`, and the gsettings `color-scheme` for libadwaita apps);
 6. themes every Firefox profile it finds (`firefox/quiet.css`), keeping your own `userChrome.css`, `userContent.css` and `user.js` lines; restart Firefox to see it. It also switches Zed to `zed/themes/quiet.json`, changing only the theme in your Zed settings, and links the git colours (`.config/git/quiet.conf`) from your `~/.gitconfig`;
-7. reloads mango, mako, waybar and the wallpaper if a session is running.
+7. on a ThinkPad L14 Gen 5, turns on a warmer tuning for the built-in speakers (`.config/pipewire/filter-chain.conf.d/speakers.conf`; off with `systemctl --user disable --now filter-chain`);
+8. reloads mango, mako, waybar and the wallpaper if a session is running.
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.
 

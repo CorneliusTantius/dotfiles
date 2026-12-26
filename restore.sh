@@ -35,4 +35,9 @@ if [ ! -f "$HOME/.config/git/quiet.conf" ] && command -v git >/dev/null 2>&1; th
     git config --global --fixed-value --unset-all include.path '~/.config/git/quiet.conf' 2>/dev/null || true
 fi
 
+# The speaker tuning, unless other filters use the same service.
+if [ ! -d "$HOME/.config/pipewire/filter-chain.conf.d" ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user disable -q --now filter-chain 2>/dev/null || true
+fi
+
 echo "Undid the last install. Log out and in again to see it everywhere."

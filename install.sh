@@ -330,6 +330,11 @@ if command -v git >/dev/null 2>&1; then
         git config --global --add include.path '~/.config/git/quiet.conf' || echo "Warning: could not add the git colours."
 fi
 
+# The speaker tuning fits one laptop; elsewhere its config just lies there unused.
+if [ "$(cat /sys/class/dmi/id/product_version 2>/dev/null)" = "ThinkPad L14 Gen 5" ]; then
+    { systemctl --user enable -q filter-chain && systemctl --user restart filter-chain; } || echo "Warning: could not start the speaker tuning."
+fi
+
 # Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
