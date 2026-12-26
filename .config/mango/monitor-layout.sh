@@ -124,27 +124,25 @@ flag() {
 }
 is_disabled() { flag "$1" disable; }
 
-# "width height rate" now in use on output $1, then "rate native|forced" for each
-# rate to offer: those the monitor lists at this size, and the usual ones below
-# its fastest. A forced rate in use shows up as a mode too, so $2 (custom flag)
-# tells it apart.
+# "width height rate" now in use on output $1, then "rate exact-rate" for each
+# rate the monitor itself lists at this size. Only those: a made-up rate can
+# freeze the whole computer.
 rates() {
     randr_json | python3 -c '
 import json, sys
-name, custom = sys.argv[1], sys.argv[2] == "1"
 for h in json.load(sys.stdin):
-    if h["name"] != name:
+    if h["name"] != sys.argv[1]:
         continue
     modes = h.get("modes", [])
     now = next(m for m in modes if m.get("current"))
-    size = (now["width"], now["height"])
-    native = {round(m["refresh"]) for m in modes
-              if (m["width"], m["height"]) == size and not (custom and m is now)}
-    print(*size, round(now["refresh"]))
-    usual = {r for r in (120, 90, 75, 60) if native and r < max(native)}
-    for r in sorted(native | usual, reverse=True):
-        print(r, "native" if r in native else "forced")
-' "$1" "$2" 2>/dev/null
+    print(now["width"], now["height"], round(now["refresh"]))
+    seen = {}
+    for m in modes:
+        if (m["width"], m["height"]) == (now["width"], now["height"]):
+            seen.setdefault(round(m["refresh"]), m["refresh"])
+    for r in sorted(seen, reverse=True):
+        print(r, "%.6f" % seen[r])
+' "$1" 2>/dev/null
 }
 
 main=""
@@ -229,35 +227,33 @@ case $action in
 
     refresh)
         pick_target
-        was_custom=$(flag "$target" custom)
-        list=$(rates "$target" "$was_custom") || list=""
+        list=$(rates "$target") || list=""
         [ -n "$list" ] || fail "Cannot read the refresh rates of $target. Is it on, and wlr-randr installed?"
         set -- $(printf '%s\n' "$list" | head -n 1); w=$1; h=$2; old=$3
         list=$(printf '%s\n' "$list" | tail -n +2)
         if [ -z "$choice" ]; then
-            choice=$(printf '%s\n' "$list" | sed "s/ native$/ Hz/; s/ forced$/ Hz (forced)/; s/^$old Hz.*/& */" | pick "$(label "$target")")
+            choice=$(printf '%s\n' "$list" | sed "s/ .*/ Hz/; s/^$old Hz/& */" | pick "$(label "$target")")
             [ -n "$choice" ] || exit 0
             choice=${choice%% *}
         fi
-        kind=$(printf '%s\n' "$list" | sed -n "s/^$choice //p")
-        [ -n "$kind" ] || fail "$target cannot do $choice Hz." 2
-        custom=0; [ "$kind" = forced ] && custom=1
-        apply_conf "$(edit_conf "$target=width:$w,height:$h,refresh:$choice,custom:$custom")"
-        [ "$dry" -eq 0 ] || exit 0
-        # The monitor does not list this rate and may stay black: without a
-        # "keep" within 15 seconds, go back.
-        if [ "$custom" = 1 ]; then
-            sleep 2
-            now=$(rates "$target" 1 | head -n 1) || now=""
+        exact=$(printf '%s\n' "$list" | sed -n "s/^$choice //p")
+        [ -n "$exact" ] || fail "$target does not offer $choice Hz at ${w}x$h." 2
+        if [ "$dry" -eq 0 ] && [ "$choice" != "$old" ]; then
+            # Try it before saving: if it freezes or stays black, the old rate
+            # is still the saved one, also after a restart.
+            back=$(printf '%s\n' "$list" | sed -n "s/^$old //p")
             answer=""
-            [ "$now" = "$w $h $choice" ] &&
+            if wlr-randr --output "$target" --mode "${w}x$h@${exact}Hz"; then
+                sleep 2
                 answer=$(printf 'keep\ngo back\n' | timeout 15 fuzzel --dmenu --prompt "$choice Hz, back in 15 s: " --minimal-lines || true)
+            fi
             if [ "$answer" != keep ]; then
-                apply_conf "$(edit_conf "$target=width:$w,height:$h,refresh:$old,custom:$was_custom")"
+                wlr-randr --output "$target" --mode "${w}x$h@${back}Hz" || true
                 [ "$answer" = "go back" ] || fail "$target stays at $old Hz: $choice Hz did not work or was not confirmed."
                 exit 0
             fi
         fi
+        apply_conf "$(edit_conf "$target=width:$w,height:$h,refresh:$choice,custom:0")"
         echo "$target set to $choice Hz."
         ;;
 
@@ -288,7 +284,7 @@ for h in json.load(sys.stdin):
         fi
         rate=$(printf '%s\n' "$sizes" | sed -n "s/^$choice \([0-9]*\).*/\1/p")
         [ -n "$rate" ] || fail "$target cannot do $choice." 2
-        # The size in use: nothing to do, and a forced rate stays.
+        # The size in use: nothing to do.
         printf '%s\n' "$sizes" | grep -qx "$choice [0-9]* \*" && exit 0
         apply_conf "$(edit_conf "$target=width:${choice%x*},height:${choice#*x},refresh:$rate,custom:0")"
         echo "$target set to $choice at $rate Hz."
