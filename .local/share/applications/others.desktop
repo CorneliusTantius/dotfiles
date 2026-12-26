@@ -2,6 +2,6 @@
 Type=Application
 Name=Others
 Comment=Apps that are hardly ever opened
-Keywords=wiremix;nvidia;kernel;cachyos;scheduler;scx;schedext;restore;snapshot;snapper;limine;rollback;pavucontrol;vulkan;cube;qt;v4l2;camera;gps;xgps;
+Keywords=btrfs;wiremix;nvidia;kernel;cachyos;scheduler;scx;schedext;restore;snapshot;snapper;limine;rollback;pavucontrol;vulkan;cube;qt;v4l2;camera;gps;xgps;
 Exec=sh -c "sh ~/.config/mango/others.sh"
 Terminal=false

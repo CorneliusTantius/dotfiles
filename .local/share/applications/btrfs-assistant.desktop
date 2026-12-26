@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=btrfs-assistant
+Exec=btrfs-assistant
+NoDisplay=true
+X-Others=true
