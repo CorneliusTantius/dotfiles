@@ -164,14 +164,17 @@ PY
 
 # --- Dependencies -----------------------------------------------------------
 # Entries are "command=package" (a full path works for anything outside PATH).
-# The pseudo-command "font" checks for JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit batcat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
+# The pseudo-command "font" checks for JetBrains Mono via fc-list, "icons" for
+# any font with the icons of the bar.
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono icons=ttf-nerd-fonts-symbols"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit batcat=bat nano=nano fzf=fzf grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then
         command -v fc-list >/dev/null 2>&1 && fc-list | grep -qi "JetBrains Mono"
+    elif [ "$1" = icons ]; then
+        command -v fc-list >/dev/null 2>&1 && fc-list :charset=f057e | grep -q .
     else
         command -v "$1" >/dev/null 2>&1 || { [ "${1#/}" != "$1" ] && [ -e "$1" ]; }
     fi
@@ -295,6 +298,17 @@ backed_up=0
 for_each_item backup_item
 
 for_each_item install_item
+
+# Wallpapers of older versions; the backup above still has them this once.
+for old in 77701490013.jpg wallhaven-jel1jq.jpg wallhaven-l85dqy.png wallhaven-lydkg2.jpg wallhaven-yqwmod.jpg; do
+    rm -f "$HOME/.config/wallpapers/$old"
+done
+
+# Git colours: only a line in ~/.gitconfig that points to our file.
+if command -v git >/dev/null 2>&1; then
+    git config --global --get-all include.path 2>/dev/null | grep -Fqx '~/.config/git/quiet.conf' ||
+        git config --global --add include.path '~/.config/git/quiet.conf' || echo "Warning: could not add the git colours."
+fi
 
 # Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.
 if command -v gsettings >/dev/null 2>&1; then

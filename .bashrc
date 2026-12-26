@@ -22,6 +22,15 @@ alias lla='ll -A'
 for __bat in batcat bat; do command -v $__bat >/dev/null && alias cat="$__bat -pp"; done
 export EDITOR=nano
 alias grep='grep --color=auto'
+
+# History: long, without repeats, and shared by all terminals (saved after each
+# command). Start a command with a space to keep it out.
+HISTSIZE=50000 HISTFILESIZE=50000 HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend
+# Ctrl+F (or Ctrl+R) searches it with fzf, which without this would also take Ctrl+T and Alt+C.
+export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --info=inline-right --color=16,fg:4,fg+:15,bg+:0,hl:15,hl+:15:bold,prompt:4,pointer:7,marker:7,info:8,spinner:8,header:8,separator:0,scrollbar:8,gutter:-1'
+command -v fzf >/dev/null && FZF_CTRL_T_COMMAND= FZF_ALT_C_COMMAND= eval "$(fzf --bash 2>/dev/null)"
+declare -F __fzf_history__ >/dev/null && bind -x '"\C-f": __fzf_history__'
 alias ..='cd ..'
 
 # Prompt: grey folder and git branch, then a silver › that is red when the last
@@ -29,6 +38,7 @@ alias ..='cd ..'
 # compares this file with yours line by line.
 __prompt() { [[ $? == 0 ]] && __mark=37 || __mark=31; __branch=$(git branch --show-current 2>/dev/null); }
 PROMPT_COMMAND=__prompt
+PROMPT_COMMAND+='; history -a'
 [[ $TERM == linux ]] && __sign='>' || __sign='›'
 PS1='${SSH_CONNECTION:+\h }\[\e[34m\]\W\[\e[90m\]${__branch:+ $__branch} \[\e[${__mark}m\]${__sign}\[\e[0m\] '
 

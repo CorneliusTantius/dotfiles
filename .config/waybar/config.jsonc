@@ -98,42 +98,49 @@
   // Clicks open small terminal apps in a floating window (q or Esc closes them):
   //   Bluetooth: bluetui   Wi-Fi: wlctl (nmtui if wlctl is missing)   Volume: wiremix (right-click = mute)
   //   Brightness: brightness.sh (in this folder)
+  // The icons are Material Design ones from a Nerd Font; hover for names and numbers.
   "bluetooth": {
-    "format": "BT",
-    "format-connected": "BT <span color='#eeeeef'>{num_connections}</span>",
-    "format-off": "BT off",
+    "format": "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰂯</span>",
+    "format-connected": "<span color='#eeeeef'><span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰂱</span></span>",
+    "format-off": "<span color='#626265'><span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰂲</span></span>",
     "format-disabled": "",
     "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup bluetui",
-    "tooltip": false
+    "tooltip-format": "Nothing connected",
+    "tooltip-format-off": "Bluetooth is off",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}"
   },
 
   "network": {
-    "format-wifi": "{essid}",
-    "format-ethernet": "Wired",
-    "format-disconnected": "Offline",
+    "format-wifi": "{icon}",
+    "format-icons": ["<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰤟</span>", "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰤢</span>", "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰤥</span>", "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰤨</span>"],
+    "format-ethernet": "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰈀</span>",
+    "format-disconnected": "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰤭</span>",
     "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup sh -c 'command -v wlctl >/dev/null && exec wlctl || exec nmtui'",
-    "tooltip": false
+    "tooltip-format-wifi": "{essid}  {signalStrength}%",
+    "tooltip-format-ethernet": "Wired",
+    "tooltip-format-disconnected": "Offline"
   },
 
   "wireplumber": {
-    "format": "Vol {icon}",
+    "format": "{icon}",
     "format-icons": [
-      "<span color='#cfcfd1'></span><span color='#4a4a4b'>━━━━━</span>",
-      "<span color='#cfcfd1'>━</span><span color='#4a4a4b'>━━━━</span>",
-      "<span color='#cfcfd1'>━━</span><span color='#4a4a4b'>━━━</span>",
-      "<span color='#cfcfd1'>━━━</span><span color='#4a4a4b'>━━</span>",
-      "<span color='#cfcfd1'>━━━━</span><span color='#4a4a4b'>━</span>",
-      "<span color='#cfcfd1'>━━━━━</span><span color='#4a4a4b'></span>"
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰕿</span> <span color='#cfcfd1'></span><span color='#4a4a4b'>━━━━━</span>",
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰕿</span> <span color='#cfcfd1'>━</span><span color='#4a4a4b'>━━━━</span>",
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰖀</span> <span color='#cfcfd1'>━━</span><span color='#4a4a4b'>━━━</span>",
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰖀</span> <span color='#cfcfd1'>━━━</span><span color='#4a4a4b'>━━</span>",
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰕾</span> <span color='#cfcfd1'>━━━━</span><span color='#4a4a4b'>━</span>",
+      "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰕾</span> <span color='#cfcfd1'>━━━━━</span><span color='#4a4a4b'></span>"
     ],
-    "format-muted": "Muted",
+    "format-muted": "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰝟</span> <span color='#4a4a4b'>━━━━━</span>",
     "scroll-step": 2,
     "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup wiremix --tab output --mouse",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-    "tooltip": false
+    "tooltip-format": "Volume {volume}%"
   },
 
   "backlight": {
-    "format": "☼ {icon}",
+    "format": "<span font_family='Symbols Nerd Font,MesloLGS Nerd Font Propo' size='large' rise='-1pt'>󰖨</span> {icon}",
     "format-icons": [
       "<span color='#cfcfd1'></span><span color='#4a4a4b'>━━━━━</span>",
       "<span color='#cfcfd1'>━</span><span color='#4a4a4b'>━━━━</span>",
@@ -143,7 +150,7 @@
       "<span color='#cfcfd1'>━━━━━</span><span color='#4a4a4b'></span>"
     ],
     "on-click": "kitty -c ~/.config/kitty/popup.conf --class=popup-small bash ~/.config/waybar/brightness.sh",
-    "tooltip": false
+    "tooltip-format": "Brightness {percent}%"
   },
 
   "battery": {
