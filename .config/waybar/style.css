@@ -47,6 +47,7 @@ tooltip label {
 #custom-launcher,
 #window,
 #clock,
+#tray,
 #privacy,
 #custom-external {
   padding: 0 12px;
@@ -99,6 +100,16 @@ tooltip label {
 #clock {
   color: @fg;
   font-weight: 600;
+}
+
+/* App icons keep their colours, toned down until you point at them */
+#tray > * { opacity: 0.7; transition: opacity 140ms ease-out; }
+#tray > *:hover,
+#tray > .needs-attention { opacity: 1; }
+
+#tray menu {
+  background: @surface;
+  border: 1px solid @line;
 }
 
 /* The screen or the microphone is in use */

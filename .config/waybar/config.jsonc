@@ -11,7 +11,7 @@
 
   "modules-left": ["custom/launcher", "mango/workspaces", "custom/layout", "mango/window"],
   "modules-center": ["clock"],
-  "modules-right": ["privacy", "custom/external", "group/status", "group/power"],
+  "modules-right": ["tray", "privacy", "custom/external", "group/status", "group/power"],
 
   // Network, Bluetooth, volume and brightness sit together
   "group/status": {
@@ -34,6 +34,13 @@
       "power-saver": "Saver"
     },
     "tooltip": false
+  },
+
+  // Apps that keep running with their window closed; click to bring one back.
+  // Takes no space when there are none.
+  "tray": {
+    "icon-size": 16,
+    "spacing": 10
   },
 
   // Shown only while an app shares the screen or uses the microphone; hover for which one
