@@ -17,11 +17,35 @@ alias ls='ls --color=auto --classify=auto --group-directories-first'
 alias la='ls -A'
 alias ll='ls -lhgo'
 alias lla='ll -A'
+# With icons where eza is installed. "ls" with options of its own, or into a pipe,
+# stays the real one, as eza reads some of them differently (-t, -h).
+if command -v eza >/dev/null; then
+    # Details dim, sizes mid grey, no colours by file type
+    export EZA_COLORS='ur=90:uw=90:ux=90:ue=90:gr=90:gw=90:gx=90:tr=90:tw=90:tx=90:su=90:sf=90:xa=90:xx=90:sn=34:sb=34:da=90:im=37:vi=37:mu=37:lo=37:cr=37:do=37:co=37:bu=37:sc=37:tm=90:cm=90'
+    unalias ls
+    __eza() { eza --icons=auto --color=auto --classify=auto --group-directories-first "$@"; }
+    # "function" matters: bash would put the alias above into "ls() {"
+    function ls {
+        local arg real=
+        [ -t 1 ] || real=1
+        for arg; do [[ $arg == -* ]] && real=1; done
+        if [ "$real" ]; then command ls --color=auto --classify=auto --group-directories-first "$@"
+        else __eza "$@"; fi
+    }
+    alias la='__eza -a'
+    alias ll='__eza -l --no-user'
+    alias lla='__eza -la --no-user'
+fi
 # cat with colours; plain text again as soon as it goes into a pipe or file.
 # The real one is \cat. Debian calls bat "batcat".
 for __bat in batcat bat; do command -v $__bat >/dev/null && alias cat="$__bat -pp"; done
 export EDITOR=nano
 alias grep='grep --color=auto'
+# Matches lit like a search in man, file names grey (the standard red looks like an error)
+export GREP_COLORS='ms=30;47:mc=30;47:sl=:cx=:fn=34:ln=90:bn=90:se=90'
+# Man pages: headings and options bright, names mid grey, search hits lit.
+# -c: groff's old output, the only one less can colour.
+export MANPAGER='less -R --use-color -Dd+W -Du+b -DSkw -DPK' MANROFFOPT=-c
 
 # History: long, without repeats, and shared by all terminals (saved after each
 # command). Start a command with a space to keep it out.
