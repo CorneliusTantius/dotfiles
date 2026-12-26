@@ -66,6 +66,7 @@
   "mango/workspaces": {
     "format": "{value}",
     "hide-empty": true,
+    "overview-label": "Overview",
     "on-click": "activate"
   },
 

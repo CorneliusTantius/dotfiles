@@ -67,6 +67,7 @@ for_each_item() {
     "$1" ".local/share/applications/wallpaper.desktop"
     "$1" ".local/share/applications/monitor.desktop"
     "$1" ".local/share/applications/screenshot.desktop"
+    "$1" ".local/share/applications/power.desktop"
     # Only the theme: ~/.config/ardia is the whole browser profile, too big to back up.
     "$1" ".config/ardia/config/themes/quiet.json"
     for entry in "$SRC"/.config/*; do
@@ -142,18 +143,37 @@ theme_firefox() {
     done
 }
 
+# Switch Zed to the quiet theme. Changes only the theme in your settings.json.
+theme_zed() {
+    { command -v zeditor || command -v zed; } >/dev/null 2>&1 || return 0
+    python3 - "$HOME/.config/zed/settings.json" <<'PY' || echo "Warning: could not switch Zed to the Quiet theme."
+import os, re, sys
+path = sys.argv[1]
+text = open(path).read() if os.path.exists(path) else "{\n}\n"
+new, n = re.subn(r'(?m)^(\s*"theme"\s*:\s*\{[^}]*?"dark"\s*:\s*)"[^"]*"', r'\1"Quiet"', text, count=1)
+if not n:
+    new, n = re.subn(r'(?m)^(\s*"theme"\s*:\s*)"[^"]*"', r'\1"Quiet"', text, count=1)
+if not n and not re.search(r'(?m)^\s*"theme"\s*:', text):
+    new, n = re.subn(r'(?m)^\{', '{\n  "theme": "Quiet",', text, count=1)
+if not n:
+    sys.exit(1)
+if new != text:
+    open(path, "w").write(new)
+PY
+}
+
 # --- Dependencies -----------------------------------------------------------
-# Entries are "command=package" (a full path works for programs outside PATH).
+# Entries are "command=package" (a full path works for anything outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit grim=grim slurp=slurp wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then
         command -v fc-list >/dev/null 2>&1 && fc-list | grep -qi "JetBrains Mono"
     else
-        command -v "$1" >/dev/null 2>&1
+        command -v "$1" >/dev/null 2>&1 || { [ "${1#/}" != "$1" ] && [ -e "$1" ]; }
     fi
 }
 
@@ -201,6 +221,17 @@ install_deps() {
         esac
         for pkg in $missing; do
             $cmd "$pkg" || echo "Warning: could not install $pkg."
+        done
+    fi
+
+    # Apps a clean CachyOS brings that this setup replaces. pacman refuses, and
+    # nothing changes, if another package needs one. Their settings in ~ stay.
+    if [ "$family" = arch ]; then
+        for pkg in shelly-flatpak-backend shelly micro alacritty; do
+            pacman -Qq "$pkg" >/dev/null 2>&1 || continue
+            [ "$pkg" = alacritty ] && ! have kitty && continue
+            echo "Removing $pkg"
+            $SUDO pacman -Rns --noconfirm "$pkg" || echo "Warning: could not remove $pkg."
         done
     fi
 
@@ -269,6 +300,8 @@ for_each_item install_item
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
     gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || true
+    [ -d /usr/share/icons/Vimix-cursors ] && gsettings set org.gnome.desktop.interface cursor-theme Vimix-cursors 2>/dev/null || true
+    [ -d /usr/share/icons/Tela-circle-grey-dark ] && gsettings set org.gnome.desktop.interface icon-theme Tela-circle-grey-dark 2>/dev/null || true
 fi
 
 if command -v ardia >/dev/null 2>&1; then
@@ -276,12 +309,14 @@ if command -v ardia >/dev/null 2>&1; then
 fi
 
 theme_firefox
+theme_zed
 
 # If a mango session is running, apply the new configs now.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
     mmsg dispatch reload_config >/dev/null 2>&1 || true
     makoctl reload >/dev/null 2>&1 || true
     pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
+    sh "$HOME/.config/mango/wallpaper.sh" restore || true
 fi
 
 echo "Dotfiles installed from $SRC."

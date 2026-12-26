@@ -28,3 +28,14 @@ format=<b>%s</b> <span color='#9b9b9e'>(%g)</span>\n<span color='#9b9b9e'>%b</sp
 [urgency=high]
 border-color=#e08f89
 default-timeout=15000
+
+# Volume and brightness keys (mango/level.sh): a small bar that fills up
+[app-name=level]
+anchor=bottom-center
+width=240
+padding=12
+text-alignment=center
+format=%s
+progress-color=over #4a4a4b
+default-timeout=1200
+history=0

@@ -1,0 +1,28 @@
+# lazygit, quiet: silver marks where you are, colour only says added, changed or removed.
+gui:
+  border: rounded
+  showRandomTip: false
+  showBottomLine: true
+  theme:
+    activeBorderColor: ['#cfcfd1', bold]
+    inactiveBorderColor: ['#4a4a4b']
+    searchingActiveBorderColor: ['#d3c394', bold]
+    optionsTextColor: ['#9b9b9e']
+    selectedLineBgColor: ['#2c2c2e']
+    inactiveViewSelectedLineBgColor: ['#202022']
+    cherryPickedCommitFgColor: ['#161617']
+    cherryPickedCommitBgColor: ['#cfcfd1']
+    markedBaseCommitFgColor: ['#161617']
+    markedBaseCommitBgColor: ['#d3c394']
+    unstagedChangesColor: ['#e08f89']
+    defaultFgColor: ['#cfcfd1']
+  authorColors:
+    '*': '#9b9b9e'
+  branchColorPatterns:
+    '.*': '#cfcfd1'
+git:
+  # git's own diff follows the terminal's muted colours; press | for lazygit's
+  diffRenderers:
+    - type: rawGit
+      name: quiet
+    - type: builtin
