@@ -25,8 +25,10 @@
     "break",
     { "type": "os", "key": "system", "format": "{name}" },
     { "type": "wm", "key": "desktop", "format": "{pretty-name}" },
-    { "type": "host", "key": "laptop", "format": "{?version}{version}{?}{/version}{name}{/}" },
+    // Lenovo keeps the model name in product_version, the others in product_name
+    { "type": "command", "key": "laptop", "text": "cd /sys/class/dmi/id && if grep -q LENOVO sys_vendor; then cat product_version; else cat product_name; fi" },
     { "type": "cpu", "key": "chip", "format": "{name}" },
+    { "type": "gpu", "key": "graphics", "format": "{name}" },
     { "type": "display", "key": "screen", "format": "{width}x{height}, {refresh-rate} Hz" },
     { "type": "uptime", "key": "awake" },
     // Since the system was installed: when the root filesystem was made
