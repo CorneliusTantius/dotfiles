@@ -30,9 +30,9 @@ if command -v eza >/dev/null; then
         [ -t 1 ] || real=1
         for arg; do [[ $arg == -* ]] && real=1; done
         if [ "$real" ]; then command ls --color=auto --classify=auto --group-directories-first "$@"
-        else __eza "$@"; fi
+        else __eza -1 "$@"; fi
     }
-    alias la='__eza -a'
+    alias la='__eza -1a'
     alias ll='__eza -l --no-user'
     alias lla='__eza -la --no-user'
 fi
