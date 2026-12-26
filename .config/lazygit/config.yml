@@ -16,10 +16,10 @@ gui:
     markedBaseCommitBgColor: ['#d3c394']
     unstagedChangesColor: ['#e08f89']
     defaultFgColor: ['#cfcfd1']
-  authorColors:
-    '*': '#9b9b9e'
-  branchColorPatterns:
-    '.*': '#cfcfd1'
+    authorColors:
+      '*': '#9b9b9e'
+    branchColorPatterns:
+      '.*': '#cfcfd1'
 git:
   # git's own diff follows the terminal's muted colours; press | for lazygit's
   diffRenderers:
