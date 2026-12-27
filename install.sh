@@ -369,6 +369,8 @@ fi
 
 if command -v ardia >/dev/null 2>&1; then
     ardia theme use quiet >/dev/null || echo "Warning: could not switch Ardia to the quiet theme."
+    # The whole interface slightly bigger (0.8 to 1.5, in steps of 0.05)
+    ardia config set interfaceScale 1.1 >/dev/null || echo "Warning: could not set Ardia's interface size."
 fi
 
 theme_firefox
