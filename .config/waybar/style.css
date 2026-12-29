@@ -49,6 +49,7 @@ tooltip label {
 #clock,
 #tray,
 #privacy,
+#custom-recording,
 #custom-external {
   padding: 0 12px;
   transition: color 140ms ease-out;
@@ -116,6 +117,8 @@ tooltip label {
 #privacy {
   color: @busy;
 }
+
+#custom-recording { color: @danger; }
 
 /* What belongs together sits together; a hairline starts the power part */
 #power {

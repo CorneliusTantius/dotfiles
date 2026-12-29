@@ -11,7 +11,7 @@
 
   "modules-left": ["custom/launcher", "mango/workspaces", "custom/layout", "mango/window"],
   "modules-center": ["clock"],
-  "modules-right": ["tray", "privacy", "custom/external", "group/status", "group/power"],
+  "modules-right": ["tray", "custom/recording", "privacy", "custom/external", "group/status", "group/power"],
 
   // Network, Bluetooth, volume and brightness sit together
   "group/status": {
@@ -51,6 +51,16 @@
       { "type": "screenshare", "tooltip-icon-size": 16 },
       { "type": "audio-in", "tooltip-icon-size": 16 }
     ]
+  },
+
+  // Red dot, only while the screen is being recorded (mango/record.sh); click to stop
+  "custom/recording": {
+    "exec": "! pgrep -x wf-recorder >/dev/null || echo ●",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "pkill -INT -x wf-recorder",
+    "hide-empty-text": true,
+    "tooltip-format": "Recording, click to stop"
   },
 
   // Shown only when an external display is connected
