@@ -27,7 +27,7 @@ The same script is the installer on a blank Arch/CachyOS tty and the updater on 
 5. sets GTK 2/3/4 apps to dark mode (`.gtkrc-2.0`, `gtk-3.0`, `gtk-4.0`, and the gsettings `color-scheme` for libadwaita apps);
 6. themes every Firefox profile it finds (`firefox/quiet.css`), keeping your own `userChrome.css`, `userContent.css` and `user.js` lines; restart Firefox to see it. It also switches Zed to `zed/themes/quiet.json`, changing only the theme in your Zed settings, and links the git colours (`.config/git/quiet.conf`) from your `~/.gitconfig`. Folders open in Nautilus, and pictures, PDFs and videos in your default browser, unless you already chose another app;
 7. on a ThinkPad L14 Gen 5, turns on a warmer tuning for the built-in speakers (`.config/pipewire/filter-chain.conf.d/speakers.conf`; off with `systemctl --user disable --now filter-chain`);
-8. creates `~/Applications` and watches it (`.local/bin/appimage-register`): an AppImage dropped there gets a launcher entry in fuzzel, and deleting it removes the entry. The script runs each AppImage briefly to read its name and icon, so only put ones you trust there;
+8. creates `~/Applications` and watches it (`.local/bin/appimage-register`): an AppImage dropped there gets a launcher entry in fuzzel, and deleting it removes the entry. Apps that add their own entry keep only that one. The script runs each AppImage briefly to read its name and icon, so only put ones you trust there;
 9. reloads mango, mako, waybar and the wallpaper if a session is running.
 
 Logging in on any tty starts mango (see `.bash_profile`). Set `NO_DEPS=1` to skip steps 1-3.

@@ -3,6 +3,8 @@ Description=Watch ~/Applications for AppImages
 
 [Path]
 PathChanged=%h/Applications
+# apps that add their own entry on first run
+PathChanged=%h/.local/share/applications
 
 [Install]
 WantedBy=default.target

@@ -361,7 +361,7 @@ fi
 # AppImages dropped in ~/Applications show up in fuzzel.
 mkdir -p "$HOME/Applications"
 if command -v systemctl >/dev/null 2>&1; then
-    { systemctl --user daemon-reload && systemctl --user enable -q --now appimage-register.path && systemctl --user start --no-block appimage-register.service; } || echo "Warning: could not start watching ~/Applications."
+    { systemctl --user daemon-reload && systemctl --user enable -q appimage-register.path && systemctl --user restart appimage-register.path && systemctl --user start --no-block appimage-register.service; } || echo "Warning: could not start watching ~/Applications."
 fi
 
 # Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.
