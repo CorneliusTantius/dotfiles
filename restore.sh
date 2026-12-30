@@ -40,4 +40,11 @@ if [ ! -d "$HOME/.config/pipewire/filter-chain.conf.d" ] && command -v systemctl
     systemctl --user disable -q --now filter-chain 2>/dev/null || true
 fi
 
+# The ~/Applications watcher. Its launcher entries stay, and so do the AppImages.
+if [ ! -f "$HOME/.config/systemd/user/appimage-register.path" ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl --user stop appimage-register.path 2>/dev/null || true
+    rm -f "$HOME/.config/systemd/user/default.target.wants/appimage-register.path"
+    systemctl --user daemon-reload 2>/dev/null || true
+fi
+
 echo "Undid the last install. Log out and in again to see it everywhere."

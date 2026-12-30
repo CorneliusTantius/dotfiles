@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Give every AppImage in ~/Applications a launcher entry; drop entries whose AppImage is gone."""
+import re, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
+
+APPS = Path.home() / "Applications"
+SHARE = Path.home() / ".local/share"
+ENTRIES, ICONS = SHARE / "applications", SHARE / "icons/appimage"
+
+
+def appimages():
+    return {p.name: p for p in APPS.iterdir() if p.suffix.lower() == ".appimage" and p.is_file()}
+
+
+def settle():
+    """Wait until no file is still being copied or downloaded."""
+    def sizes():
+        return {n: p.stat().st_size for n, p in appimages().items()}
+    before = sizes()
+    while True:
+        time.sleep(1)
+        now = sizes()
+        if now == before:
+            return
+        before = now
+
+
+def register(app, entry):
+    app.chmod(app.stat().st_mode | 0o100)
+    with tempfile.TemporaryDirectory() as tmp:
+        def extract(pattern):
+            subprocess.run([app, "--appimage-extract", pattern], cwd=tmp, check=True, timeout=120,
+                           stdout=subprocess.DEVNULL)
+        root = Path(tmp, "squashfs-root")
+        extract("*.desktop")
+        text = next(root.glob("*.desktop")).read_text()
+
+        # .DirIcon is usually a link to the real icon, which has to be extracted too
+        extract(".DirIcon")
+        icon = root / ".DirIcon"
+        for _ in range(3):
+            if not icon.is_symlink():
+                break
+            icon = icon.parent / icon.readlink()
+            extract(str(icon.relative_to(root)))
+        icon_line = ""
+        if icon.is_file():
+            ext = ".png" if icon.read_bytes()[:4] == b"\x89PNG" else ".svg"
+            ICONS.mkdir(parents=True, exist_ok=True)
+            saved = ICONS / (app.stem + ext)
+            shutil.copyfile(icon, saved)
+            icon_line = f"Icon={saved}\n"
+
+    quoted = '"' + re.sub(r'(["`$\\])', r"\\\1", str(app)).replace("\\", "\\\\").replace("%", "%%") + '"'
+    text = re.sub(r"(?m)^(TryExec|DBusActivatable)=.*\n?", "", text)
+    text = re.sub(r'(?m)^Exec=("[^"]*"|\S+)', lambda _: "Exec=" + quoted, text)
+    if icon_line:
+        text = re.sub(r"(?m)^Icon=.*\n?", "", text)
+    text = text.replace("[Desktop Entry]\n", "[Desktop Entry]\n" + icon_line, 1)
+    entry.write_text(text)
+
+
+def snapshot():
+    return {n: p.stat().st_ctime for n, p in appimages().items()}
+
+
+def main():
+    # systemd ignores folder changes while this runs, so look again until nothing changed
+    while True:
+        settle()
+        failed = sync()
+        seen = snapshot()
+        time.sleep(0.5)
+        if all((ENTRIES / f"appimage-{n}.desktop").exists() or n in FAILED for n in seen) and snapshot() == seen:
+            return failed
+
+
+FAILED = set()
+
+
+def sync():
+    ENTRIES.mkdir(parents=True, exist_ok=True)
+    apps, failed = appimages(), False
+    for name, app in apps.items():
+        entry = ENTRIES / f"appimage-{name}.desktop"
+        # ctime, not mtime: a moved-in file keeps its old mtime
+        if entry.exists() and entry.stat().st_mtime >= app.stat().st_ctime:
+            continue
+        try:
+            register(app, entry)
+            print("added", name)
+        except Exception as e:  # one bad file must not block the others
+            failed = True
+            FAILED.add(name)
+            print(f"could not add {name}: {e!r}", file=sys.stderr)
+    for entry in ENTRIES.glob("appimage-*.desktop"):
+        name = entry.name.removeprefix("appimage-").removesuffix(".desktop")
+        if name not in apps:
+            entry.unlink()
+            for ext in (".png", ".svg"):
+                (ICONS / (Path(name).stem + ext)).unlink(missing_ok=True)
+            print("removed", name)
+    if shutil.which("update-desktop-database"):
+        subprocess.run(["update-desktop-database", ENTRIES], check=False)
+    return failed
+
+
+sys.exit(main())

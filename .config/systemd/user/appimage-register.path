@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch ~/Applications for AppImages
+
+[Path]
+PathChanged=%h/Applications
+
+[Install]
+WantedBy=default.target

@@ -69,6 +69,7 @@ for_each_item() {
     for entry in "$SRC"/.local/share/applications/*.desktop; do
         "$1" ".local/share/applications/$(basename "$entry")"
     done
+    "$1" ".local/bin/appimage-register"
     # Only the theme: ~/.config/ardia is the whole browser profile, too big to back up.
     "$1" ".config/ardia/config/themes/quiet.json"
     for entry in "$SRC"/.config/*; do
@@ -201,9 +202,9 @@ open_files() {
 # Entries are "command=package" (a full path works for anything outside PATH).
 # The pseudo-command "font" checks for JetBrains Mono via fc-list, "icons" for
 # any font with the icons of the bar.
-DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome font=ttf-jetbrains-mono icons=ttf-nerd-fonts-symbols"
-DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit batcat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=fonts-jetbrains-mono"
-DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr font=jetbrains-mono-fonts"
+DEPS_ARCH="mango=mangowm pipewire=pipewire pipewire-pulse=pipewire-pulse bluetoothctl=bluez nmtui=networkmanager pkexec=polkit powerprofilesctl=power-profiles-daemon waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber bluetui=bluetui wiremix=wiremix /usr/lib/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/share/icons/Vimix-cursors/index.theme=vimix-cursors /usr/share/icons/Tela-circle-grey/index.theme=tela-circle-icon-theme-grey /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1=polkit-gnome /usr/lib/libfuse.so.2=fuse2 font=ttf-jetbrains-mono icons=ttf-nerd-fonts-symbols"
+DEPS_DEBIAN="nmtui=network-manager waybar=waybar mako=mako-notifier udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit batcat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib/x86_64-linux-gnu/libfuse.so.2=libfuse2 font=fonts-jetbrains-mono"
+DEPS_FEDORA="nmtui=NetworkManager-tui waybar=waybar mako=mako udiskie=udiskie swaybg=swaybg nautilus=nautilus fuzzel=fuzzel kitty=kitty fastfetch=fastfetch btop=btop lazygit=lazygit bat=bat nano=nano fzf=fzf eza=eza grim=grim slurp=slurp wf-recorder=wf-recorder wl-copy=wl-clipboard wlr-randr=wlr-randr brightnessctl=brightnessctl wpctl=wireplumber /usr/libexec/xdg-desktop-portal-wlr=xdg-desktop-portal-wlr /usr/lib64/libfuse.so.2=fuse-libs font=jetbrains-mono-fonts"
 
 have() {
     if [ "$1" = font ]; then
@@ -355,6 +356,12 @@ fi
 # The speaker tuning fits one laptop; elsewhere its config just lies there unused.
 if [ "$(cat /sys/class/dmi/id/product_version 2>/dev/null)" = "ThinkPad L14 Gen 5" ]; then
     { systemctl --user enable -q filter-chain && systemctl --user restart filter-chain; } || echo "Warning: could not start the speaker tuning."
+fi
+
+# AppImages dropped in ~/Applications show up in fuzzel.
+mkdir -p "$HOME/Applications"
+if command -v systemctl >/dev/null 2>&1; then
+    { systemctl --user daemon-reload && systemctl --user enable -q --now appimage-register.path && systemctl --user start --no-block appimage-register.service; } || echo "Warning: could not start watching ~/Applications."
 fi
 
 # Dark mode for libadwaita (GTK4) apps, which ignore gtk-4.0/settings.ini.

@@ -1,0 +1,7 @@
+[Unit]
+Description=Register AppImages from ~/Applications
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/appimage-register
